@@ -3,25 +3,35 @@
 ===================== */
 
 import Swal from "sweetalert2";
+import { workspaceTheme } from "../../components/workspace-theme";
+
+const dialog = Swal.mixin({
+    background: workspaceTheme.text,
+    color: workspaceTheme.header,
+    confirmButtonColor: workspaceTheme.header,
+    cancelButtonColor: workspaceTheme.border,
+    backdrop: "rgba(13, 30, 23, 0.50)",
+    customClass: { popup: '[font-family:Segoe_UI,Arial,sans-serif]' },
+});
 
 const SweetAlert = {
     successAlert: (title: string = "Success", text: string = "") => {
-        return Swal.fire({
+        return dialog.fire({
             title,
             text,
             icon: "success",
+            iconColor: workspaceTheme.sage,
             confirmButtonText: "OK",
-            confirmButtonColor: "#3085d6",
         });
     },
 
     successAlertFunction: (title: string = "Success", text: string = "", runFuction: () => void, onCLose: () => void) => {
-        return Swal.fire({
+        return dialog.fire({
             title,
             text,
             icon: "success",
+            iconColor: workspaceTheme.sage,
             confirmButtonText: "OK",
-            confirmButtonColor: "#3085d6",
         }).then((result) => {
             if (result.isConfirmed && typeof runFuction === "function" || result.isDismissed) {
                 runFuction();
@@ -31,24 +41,22 @@ const SweetAlert = {
     },
 
     warningAlert: (title: string = "Warning", text: string = "") => {
-        return Swal.fire({
+        return dialog.fire({
             title,
             text,
             icon: "warning",
+            iconColor: workspaceTheme.sage,
             showCancelButton: true,
             confirmButtonText: "OK",
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
         });
     },
 
     errorAlert: (title: string = "Error", text: string = "") => {
-        return Swal.fire({
+        return dialog.fire({
             title,
             text,
             icon: "error",
             confirmButtonText: "OK",
-            confirmButtonColor: "#d33",
         });
     },
 
@@ -59,15 +67,14 @@ const SweetAlert = {
         text: string = "",
         onConfirm: () => void // Typing `onConfirm` as a callback function with no arguments
     ) => {
-        return Swal.fire({
+        return dialog.fire({
             title,
             text,
             icon: "warning",
+            iconColor: workspaceTheme.sage,
             showCancelButton: true,
             confirmButtonText: "Yes",
             cancelButtonText: "No",
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
         }).then((result) => {
             if (result.isConfirmed && typeof onConfirm === "function") {
                 onConfirm();
@@ -79,15 +86,14 @@ const SweetAlert = {
         title: string = "Are you sure?",
         text: string = ""
     ): Promise<boolean> => {
-        const result = await Swal.fire({
+        const result = await dialog.fire({
             title,
             text,
             icon: "warning",
+            iconColor: workspaceTheme.sage,
             showCancelButton: true,
             confirmButtonText: "Yes",
             cancelButtonText: "No",
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
         });
 
         return result.isConfirmed;

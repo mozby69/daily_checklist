@@ -16,15 +16,7 @@ import {
 import { navigation } from "@/config/navigation.config";
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 
-const COLORS = {
-  sidebar: "#14243B",
-  header: "#1C304A",
-  accent: "#38BDF8",
-  active: "#24455F",
-  text: "#F1F5F9",
-  muted: "#9FB4CD",
-  border: "#304760",
-};
+import { workspaceTheme as COLORS } from "../workspace-theme";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -89,6 +81,7 @@ export default function Sidebar() {
         backgroundColor: COLORS.sidebar,
         borderColor: COLORS.border,
         color: COLORS.text,
+        fontFamily: COLORS.font,
       }}
     >
       {/* Header */}
@@ -113,12 +106,12 @@ export default function Sidebar() {
               "
               style={{
                 backgroundColor: COLORS.accent,
-                boxShadow: "0 4px 18px #38BDF825",
+                boxShadow: "0 4px 18px #C8B48A25",
               }}
             >
               <LayoutGrid
                 size={21}
-                className="text-[#14243B]"
+                className="text-[#1E3B2F]"
               />
             </div>
 
@@ -152,7 +145,7 @@ export default function Sidebar() {
             hover:bg-white/10 hover:text-white
             focus-visible:outline-none
             focus-visible:ring-2
-            focus-visible:ring-sky-400
+            focus-visible:ring-[#C8B48A]
           "
           style={{ color: COLORS.muted }}
         >
@@ -211,15 +204,15 @@ export default function Sidebar() {
                   transition-all duration-200
                   focus-visible:outline-none
                   focus-visible:ring-2
-                  focus-visible:ring-sky-400
+                  focus-visible:ring-[#C8B48A]
                   ${collapsed
                     ? "justify-center px-2"
                     : "gap-3 px-3"
                   }
                   ${
                     active
-                      ? "bg-[#24455F] text-[#38BDF8]"
-                      : "text-[#9FB4CD] hover:bg-white/10 hover:text-white"
+                      ? "bg-[#F5F0E6] text-[#1E3B2F] font-semibold"
+                      : "text-[#CED7C6] hover:bg-white/10 hover:text-white"
                   }
                 `}
               >
@@ -228,7 +221,7 @@ export default function Sidebar() {
                     className="
                       absolute bottom-2 left-0 top-2
                       w-[3px] rounded-r-full
-                      bg-[#38BDF8]
+                      bg-[#C8B48A]
                     "
                   />
                 )}
@@ -239,8 +232,8 @@ export default function Sidebar() {
                     shrink-0 transition-colors
                     ${
                       active
-                        ? "text-[#38BDF8]"
-                        : "text-[#9FB4CD] group-hover:text-white"
+                        ? "text-[#1E3B2F]"
+                        : "text-[#CED7C6] group-hover:text-white"
                     }
                   `}
                 />
@@ -254,7 +247,7 @@ export default function Sidebar() {
                     {active && (
                       <ChevronRight
                         size={15}
-                        className="text-[#38BDF8]"
+                        className="text-[#1E3B2F]"
                       />
                     )}
                   </>
@@ -286,12 +279,12 @@ export default function Sidebar() {
               rounded-xl px-3 py-3
             "
             style={{
-              backgroundColor: COLORS.header,
+              backgroundColor: COLORS.active,
             }}
           >
             <ShieldCheck
               size={17}
-              className="shrink-0 text-sky-400"
+              className="shrink-0 text-[#C8B48A]"
             />
 
             <div className="min-w-0">
@@ -330,7 +323,7 @@ export default function Sidebar() {
             style={{
               borderColor: COLORS.accent,
               backgroundColor: COLORS.active,
-              color: COLORS.accent,
+              color: COLORS.text,
             }}
           >
             {initials}

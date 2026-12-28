@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useId, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { workspaceTheme } from "../workspace-theme";
 
 type ModalSize = "sm" | "md" | "lg" | "xl";
 
@@ -22,122 +23,61 @@ const sizeClasses: Record<ModalSize, string> = {
 };
 
 export default function Modal({
-    isOpen,
-    onClose,
-    title,
-    children,
-    size = "md",
-    footer,
+    isOpen, onClose, title, children, size = "md", footer,
 }: ModalProps) {
+    const titleId = useId();
     useEffect(() => {
         if (!isOpen) return;
-
+        const previousOverflow = document.body.style.overflow;
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                onClose();
-            }
+            if (event.key === "Escape" && !event.defaultPrevented) onClose();
         };
-
         document.body.style.overflow = "hidden";
         window.addEventListener("keydown", handleEscape);
-
         return () => {
-            document.body.style.overflow = "";
-            window.removeEventListener(
-                "keydown",
-                handleEscape
-            );
+            window.removeEventListener("keydown", handleEscape);
+            document.body.style.overflow = previousOverflow;
         };
     }, [isOpen, onClose]);
 
-
-    if (!isOpen) {
-        return null;
-    }
+    if (!isOpen) return null;
 
     return (
         <div
-            className="
-                fixed
-                inset-0
-                z-50
-                flex
-                items-center
-                justify-center
-                bg-black/40
-                p-4
-                backdrop-blur-sm
-            "
-            onMouseDown={onClose}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0D1E17]/50 p-4 backdrop-blur-sm"
+            onMouseDown={event => {
+                if (event.target === event.currentTarget) onClose();
+            }}
         >
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby={
-                    title ? "modal-title" : undefined
-                }
-                onMouseDown={(event) =>
-                    event.stopPropagation()
-                }
-                className={`
-                    flex
-                    max-h-[90vh]
-                    w-full
-                    flex-col
-                    overflow-hidden
-                    rounded-xl
-                    bg-white
-                    shadow-xl
-                    ${sizeClasses[size]}
-                `}
+                aria-labelledby={title ? titleId : undefined}
+                aria-label={title ? undefined : "Workspace dialog"}
+                className={`flex max-h-[90dvh] min-w-0 w-full flex-col overflow-hidden rounded-2xl
+                    bg-white text-[#1E3B2F] shadow-2xl ${sizeClasses[size]}`}
+                style={{ fontFamily: workspaceTheme.font }}
             >
                 {title && (
-                    <div className="
-                        flex
-                        items-center
-                        justify-between
-                        border-b
-                        px-6
-                        py-4
-                    ">
-                        <h2
-                            id="modal-title"
-                            className="text-lg font-semibold text-black"
-                        >
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-b-[3px] border-[#C8B48A] bg-[#1E3B2F] px-4 py-4 text-[#F5F0E6] sm:px-6">
+                        <h2 id={titleId} className="text-lg font-semibold tracking-tight">
                             {title}
                         </h2>
-
                         <button
                             type="button"
                             onClick={onClose}
                             aria-label="Close modal"
-                            className="
-                                rounded-md
-                                p-2
-                                text-gray-500
-                                transition
-                                hover:bg-gray-100
-                                hover:text-gray-900
-                            "
+                            className="grid size-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#C8B48A]"
                         >
-                            ✕
+                            <X size={20} />
                         </button>
                     </div>
                 )}
-
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="min-h-0 overflow-auto overscroll-contain bg-[#FCFBF8] p-4 sm:p-6">
                     {children}
                 </div>
-
                 {footer && (
-                    <div className="
-                        flex
-                        justify-end
-                        gap-3
-                        border-t
-                        px-6
-                        py-4
-                    ">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#C8B48A]/60 bg-white px-4 py-4 sm:px-6">
                         {footer}
                     </div>
                 )}

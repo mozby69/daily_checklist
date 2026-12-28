@@ -11,20 +11,12 @@ import {
   LayoutDashboard,
   LogOut,
   ShieldCheck,
-  X,
 } from "lucide-react";
 
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 
-const COLORS = {
-  header: "#1C304A",
-  sidebar: "#14243B",
-  accent: "#38BDF8",
-  active: "#24455F",
-  text: "#F1F5F9",
-  muted: "#9FB4CD",
-  border: "#304760",
-};
+import { workspaceTheme as COLORS } from "../workspace-theme";
+import Modal from "../common/ModalHeader";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -75,7 +67,6 @@ export default function Header() {
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setProfileOpen(false);
-        setLogoutOpen(false);
       }
     }
 
@@ -121,6 +112,7 @@ export default function Header() {
           backgroundColor: COLORS.header,
           borderColor: COLORS.border,
           color: COLORS.text,
+          fontFamily: COLORS.font,
         }}
       >
         {/* Page information */}
@@ -181,11 +173,11 @@ export default function Header() {
             className="
               flex h-9 w-9 items-center
               justify-center rounded-lg
-              text-[#9FB4CD] transition-colors
+              text-[#CED7C6] transition-colors
               hover:bg-white/10 hover:text-white
               focus-visible:outline-none
               focus-visible:ring-2
-              focus-visible:ring-sky-400
+              focus-visible:ring-[#C8B48A]
             "
           >
             <Bell size={19} />
@@ -205,6 +197,7 @@ export default function Header() {
                 onClick={() =>
                   setProfileOpen((prev) => !prev)
                 }
+                aria-label={`Account menu for ${user.name}`}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
                 className="
@@ -213,11 +206,11 @@ export default function Header() {
                   border-transparent
                   px-2 py-1.5
                   transition-colors
-                  hover:border-[#304760]
-                  hover:bg-[#24455F]
+                  hover:border-[#49634F]
+                  hover:bg-[#354F3F]
                   focus-visible:outline-none
                   focus-visible:ring-2
-                  focus-visible:ring-sky-400
+                  focus-visible:ring-[#C8B48A]
                 "
               >
                 <div
@@ -225,10 +218,10 @@ export default function Header() {
                     flex h-9 w-9 shrink-0
                     items-center justify-center
                     rounded-full border
-                    border-[#38BDF8]/40
-                    bg-[#24455F]
+                    border-[#C8B48A]/40
+                    bg-[#354F3F]
                     text-xs font-bold
-                    text-[#38BDF8]
+                    text-[#F5F0E6]
                   "
                 >
                   {initials}
@@ -239,7 +232,7 @@ export default function Header() {
                     {user.name}
                   </p>
 
-                  <p className="max-w-40 truncate text-[11px] text-[#9FB4CD]">
+                  <p className="max-w-40 truncate text-[11px] text-[#CED7C6]">
                     @{user.username}
                   </p>
                 </div>
@@ -247,7 +240,7 @@ export default function Header() {
                 <ChevronDown
                   size={15}
                   className={`
-                    hidden text-[#9FB4CD]
+                    hidden text-[#CED7C6]
                     transition-transform md:block
                     ${profileOpen ? "rotate-180" : ""}
                   `}
@@ -263,17 +256,17 @@ export default function Header() {
                     absolute right-0 top-full z-50
                     mt-2 w-64 overflow-hidden
                     rounded-xl border
-                    border-[#304760]
-                    bg-[#1C304A]
+                    border-[#49634F]
+                    bg-[#1E3B2F]
                     shadow-2xl shadow-black/30
                   "
                 >
-                  <div className="border-b border-[#304760] px-4 py-3">
+                  <div className="border-b border-[#49634F] px-4 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {user.name}
                     </p>
 
-                    <p className="truncate text-xs text-[#9FB4CD]">
+                    <p className="truncate text-xs text-[#CED7C6]">
                       @{user.username}
                     </p>
                   </div>
@@ -283,12 +276,12 @@ export default function Header() {
                       className="
                         flex items-center gap-3
                         rounded-lg px-3 py-2.5
-                        text-xs text-[#9FB4CD]
+                        text-xs text-[#CED7C6]
                       "
                     >
                       <ShieldCheck
                         size={16}
-                        className="text-sky-400"
+                        className="text-[#C8B48A]"
                       />
 
                       <span>Authenticated session</span>
@@ -305,8 +298,8 @@ export default function Header() {
                         flex w-full items-center gap-3
                         rounded-lg px-3 py-2.5
                         text-left text-sm font-medium
-                        text-red-400 transition-colors
-                        hover:bg-red-500/10
+                        text-[#F5F0E6] transition-colors
+                        hover:bg-[#354F3F] focus-visible:ring-2 focus-visible:ring-[#C8B48A]
                       "
                     >
                       <LogOut size={16} />
@@ -320,114 +313,36 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Logout Confirmation */}
       {logoutOpen && (
-        <div
-          className="
-            fixed inset-0 z-[100]
-            flex items-center justify-center
-            bg-black/70 p-4
-            backdrop-blur-sm
-          "
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget
-            ) {
-              setLogoutOpen(false);
-            }
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-title"
-            className="
-              w-full max-w-sm
-              rounded-2xl border
-              border-[#304760]
-              bg-[#1C304A] p-6
-              shadow-2xl
-            "
-          >
-            <div className="mb-5 flex items-start justify-between">
-              <div
-                className="
-                  flex h-12 w-12
-                  items-center justify-center
-                  rounded-xl bg-red-500/10
-                  text-red-400
-                "
-              >
-                <LogOut size={23} />
-              </div>
-
+        <Modal
+          isOpen
+          size="sm"
+          title="Sign out of Workspace?"
+          onClose={() => setLogoutOpen(false)}
+          footer={
+            <>
               <button
                 type="button"
-                onClick={() =>
-                  setLogoutOpen(false)
-                }
-                aria-label="Close dialog"
-                className="
-                  rounded-lg p-1.5
-                  text-[#9FB4CD]
-                  hover:bg-white/10
-                  hover:text-white
-                "
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <h2
-              id="logout-title"
-              className="text-lg font-semibold text-white"
-            >
-              Sign out of Workspace?
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-[#9FB4CD]">
-              Are you sure you want to sign out?
-              You will need to log in again to
-              access your workspace.
-            </p>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  setLogoutOpen(false)
-                }
-                className="
-                  rounded-lg border
-                  border-[#304760]
-                  px-4 py-2
-                  text-sm font-medium
-                  text-[#F1F5F9]
-                  transition
-                  hover:bg-white/10
-                "
+                onClick={() => setLogoutOpen(false)}
+                className="rounded-lg border border-[#7F8C6A] bg-white px-4 py-2 text-sm font-semibold text-[#1E3B2F] hover:bg-[#F5F0E6]"
               >
                 Cancel
               </button>
-
               <button
                 type="button"
                 onClick={handleLogout}
-                className="
-                  flex items-center gap-2
-                  rounded-lg bg-red-600
-                  px-4 py-2
-                  text-sm font-medium
-                  text-white transition
-                  hover:bg-red-500
-                "
+                className="flex items-center gap-2 rounded-lg bg-[#1E3B2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#354F3F]"
               >
-                <LogOut size={15} />
+                <LogOut size={16} />
                 Sign out
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p className="text-sm leading-6">
+            You’ll need to sign in again to access your workspace.
+          </p>
+        </Modal>
       )}
     </>
   );
