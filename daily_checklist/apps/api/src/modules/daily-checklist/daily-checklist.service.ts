@@ -1,7 +1,7 @@
 import { AppError } from "@/errors/app-error";
 import { ErrorCodes } from "@/errors/error-codes";
 import type { AuthUser } from "@/modules/auth/auth.types";
-import type { ChecklistSettings, DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
+import type { ChecklistBatch, ChecklistSettings, DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
 import * as repository from "./daily-checklist.repository";
 
 function isAdmin(actor: AuthUser) {
@@ -60,4 +60,13 @@ export async function deleteChecklist(actor: AuthUser, id: number) {
     if (!(await repository.deleteOwnedChecklist(id, actor.id))) {
         throw new AppError("Checklist entry not found", 404, ErrorCodes.NOT_FOUND);
     }
+}
+
+export function saveBatch(actor: AuthUser, input: ChecklistBatch) {
+    isAdmin(actor);
+    const adding = input.tasks.some(task => task.rows.some(row => !row.original));
+    if (adding && !actor.department) {
+        throw new AppError("Assign a department before adding tasks or remarks.", 403, ErrorCodes.FORBIDDEN);
+    }
+    return repository.saveBatch(actor.id, actor.department, input);
 }

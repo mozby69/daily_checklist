@@ -68,3 +68,39 @@ export function useSaveChecklistSettings(userId: number) {
         },
     });
 }
+
+// Keep an edit session independent from background preview refreshes.
+export function useTaskForEditing(userId: number, id: number | undefined) {
+    return useQuery({
+        queryKey: ["checklist-editor", userId, id],
+        enabled: id !== undefined && userId > 0,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        queryFn: async () => {
+            if (!id) throw new Error("Missing task ID");
+            const report = (await service.getChecklistReport(id)).data;
+            const selected = report?.entries.find(row => row.id === id && row.userId === userId);
+            if (!report || !selected) throw new Error("Task not found");
+            return {
+                date: selected.date,
+                employeeName: selected.employeeName,
+                tasks: [{
+                    taskName: selected.taskName,
+                    rows: report.entries.filter(row => row.taskName === selected.taskName).map(row => ({
+                        original: { id: row.id, updatedAt: row.updatedAt },
+                        remarks: row.remarks, answer: row.answer, status: row.status, notes: row.notes,
+                    })),
+                }],
+            };
+        },
+    });
+}
+
+export function useSaveChecklistBatch() {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: service.saveChecklistBatch,
+        onSuccess: () => client.invalidateQueries({ queryKey: checklistKey }),
+    });
+}

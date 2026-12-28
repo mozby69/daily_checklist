@@ -1,6 +1,8 @@
+import { AppError } from "@/errors/app-error";
+import { ErrorCodes } from "@/errors/error-codes";
 import { prisma } from "@/lib/database/prisma";
 import { Prisma } from "../../../generated/prisma/client";
-import type { ChecklistSettings, DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport, Department } from "@repo/shared";
+import type { ChecklistBatch, ChecklistSettings, DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport, Department } from "@repo/shared";
 
 const settingsSelect = {
     checkedBy: true,
@@ -139,4 +141,52 @@ export async function updateOwnedChecklist(id: number, userId: number, input: Da
 export async function deleteOwnedChecklist(id: number, userId: number) {
     const result = await prisma.dailyChecklist.deleteMany({ where: { id, userId } });
     return result.count === 1;
+}
+
+function conflict(): never {
+    throw new AppError("This task changed. Reopen Edit to load the latest remarks.", 409, ErrorCodes.CHECKLIST_CONFLICT);
+}
+
+// An edit replaces the selected task's fields in place. Other tasks are additions.
+export async function saveBatch(userId: number, department: Department | null | undefined, input: ChecklistBatch) {
+    const originals = input.tasks[0].rows.flatMap(row => row.original ? [row.original] : []);
+    const additions: Prisma.DailyChecklistCreateManyInput[] = [];
+    return prisma.$transaction(async tx => {
+        if (originals.length) {
+            const anchor = await tx.dailyChecklist.findFirst({
+                where: { id: originals[0].id, userId },
+                select: { employeeName: true, department: true, date: true, taskName: true },
+            });
+            if (!anchor) throw new AppError("Checklist entry not found", 404, ErrorCodes.NOT_FOUND);
+            const current = await tx.dailyChecklist.findMany({
+                where: { ...anchor, userId },
+                select: { id: true, updatedAt: true },
+            });
+            const versions = new Map(current.map(row => [row.id, row.updatedAt.toISOString()]));
+            if (current.length !== originals.length || originals.some(row => versions.get(row.id) !== row.updatedAt)) {
+                conflict();
+            }
+            if (department !== anchor.department && input.tasks.some(task => task.rows.some(row => !row.original))) {
+                throw new AppError("Add new tasks under your current department.", 403, ErrorCodes.FORBIDDEN);
+            }
+        }
+
+        for (const task of input.tasks) {
+            for (const { original, ...fields } of task.rows) {
+                const data = toData({ ...fields, employeeName: input.employeeName, date: input.date, taskName: task.taskName });
+                if (original) {
+                    const result = await tx.dailyChecklist.updateMany({
+                        where: { id: original.id, userId, updatedAt: new Date(original.updatedAt) },
+                        data,
+                    });
+                    if (result.count !== 1) conflict();
+                } else {
+                    if (!department) throw new AppError("Department required", 403, ErrorCodes.FORBIDDEN);
+                    additions.push({ ...data, userId, department });
+                }
+            }
+        }
+        if (additions.length) await tx.dailyChecklist.createMany({ data: additions });
+        return { created: additions.length, updated: originals.length };
+    });
 }

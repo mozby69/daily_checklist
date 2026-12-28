@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DailyChecklist, DailyChecklistInput } from "@repo/shared";
-import { checklistSettingsSchema, dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
+import { checklistBatchSchema, checklistSettingsSchema, dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
 import type { AuthUser } from "@/modules/auth/auth.types";
 import * as repository from "./daily-checklist.repository";
 import * as service from "./daily-checklist.service";
@@ -8,6 +8,7 @@ import * as service from "./daily-checklist.service";
 vi.mock("./daily-checklist.repository", () => ({
     getSettings: vi.fn(),
     saveSettings: vi.fn(),
+    saveBatch: vi.fn(),
     findChecklists: vi.fn(),
     findChecklistReport: vi.fn(),
     createChecklist: vi.fn(),
@@ -160,5 +161,39 @@ describe("checklist contracts", () => {
         expect(dailyChecklistQuerySchema.safeParse({ limit: 1000 }).success).toBe(false);
         expect(dailyChecklistQuerySchema.safeParse({ department: "OTHER" }).success).toBe(false);
         expect(dailyChecklistQuerySchema.safeParse({ userId: 20 }).success).toBe(false);
+    });
+});
+
+describe("multi-task checklist", () => {
+    const { employeeName, date, taskName, ...row } = input;
+    const original = { id: entry.id, updatedAt: entry.updatedAt };
+    const batch = { employeeName, date, tasks: [
+        { taskName, rows: [{ ...row, original }, { ...row, remarks: "Second step" }] },
+        { taskName: "Documentation", rows: [{ ...row, answer: true }] },
+    ] };
+
+    it("saves existing and new remarks through the signed-in account", async () => {
+        await service.saveBatch(user, checklistBatchSchema.parse(batch));
+        expect(repository.saveBatch).toHaveBeenCalledWith(user.id, user.department, batch);
+    });
+
+    it("rejects unassigned additions and unauthorized roles", () => {
+        expect(() => service.saveBatch({ ...user, department: null }, batch)).toThrow("department");
+        expect(() => service.saveBatch({ ...user, roles: [] }, batch)).toThrow("Forbidden");
+        expect(repository.saveBatch).not.toHaveBeenCalled();
+    });
+
+    it("rejects empty tasks, invalid remarks and duplicate task names", () => {
+        for (const tasks of [[], [{ taskName, rows: [] }], [{ taskName: " ", rows: [row] }],
+            [{ taskName, rows: [{ ...row, status: "Invalid" }] }], [batch.tasks[1], batch.tasks[1]]]) {
+            expect(checklistBatchSchema.safeParse({ ...batch, tasks }).success).toBe(false);
+        }
+    });
+
+    it("rejects invalid ownership fields and reused row IDs", () => {
+        const existing = { ...row, original };
+        for (const rows of [[{ ...row, userId: admin.id }], [existing, existing], [{ ...row, department: "MIS" }]]) {
+            expect(checklistBatchSchema.safeParse({ ...batch, tasks: [{ taskName, rows }] }).success).toBe(false);
+        }
     });
 });

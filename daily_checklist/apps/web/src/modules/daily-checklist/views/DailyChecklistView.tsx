@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ClipboardCheck, Settings, Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, type DailyChecklist, type DailyChecklistInput, type DailyChecklistQuery, type Department } from "@repo/shared";
+import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, type DailyChecklist, type ChecklistBatch, type DailyChecklistQuery, type Department } from "@repo/shared";
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/common/ModalHeader";
@@ -12,7 +12,7 @@ import ChecklistPreviewModal from "../components/ChecklistPreviewModal";
 import ChecklistSettingsModal from "../components/ChecklistSettingsModal";
 import ChecklistForm from "../components/ChecklistForm";
 import ChecklistTable from "../components/ChecklistTable";
-import { useCreateChecklist, useDailyChecklists, useDeleteChecklist, useUpdateChecklist } from "../hooks/useDailyChecklist";
+import { useSaveChecklistBatch, useDailyChecklists, useDeleteChecklist, useTaskForEditing } from "../hooks/useDailyChecklist";
 
 function todayInManila(): string {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -23,16 +23,6 @@ function todayInManila(): string {
 }
 
 const filterClass = "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100";
-
-function getInitialValues(entry: DailyChecklist | null, date: string): DailyChecklistInput {
-    return entry ? {
-        employeeName: entry.employeeName, date: entry.date, taskName: entry.taskName, answer: entry.answer,
-        remarks: entry.remarks, status: entry.status, notes: entry.notes,
-    } : {
-        employeeName: "", date: date || todayInManila(), taskName: "", answer: null,
-        remarks: "", status: "PENDING", notes: "",
-    };
-}
 
 export default function DailyChecklistView() {
     const { user } = useAuth();
@@ -48,10 +38,10 @@ export default function DailyChecklistView() {
 
     const filters: DailyChecklistQuery = { date: date || undefined, department: isAdmin ? department : undefined, sort: isAdmin ? "department_asc" : "date_desc", page, limit: 25 };
     const list = useDailyChecklists(user?.id ?? 0, isAdmin, filters);
-    const create = useCreateChecklist();
-    const update = useUpdateChecklist();
+    const batch = useSaveChecklistBatch();
+    const editing = useTaskForEditing(user?.id ?? 0, editor?.entry?.id);
     const remove = useDeleteChecklist();
-    const saving = create.isPending || update.isPending;
+    const saving = batch.isPending;
     const rows = list.data?.data ?? [];
     const pagination = list.data?.pagination;
 
@@ -61,16 +51,12 @@ export default function DailyChecklistView() {
         setEditor({ entry });
     }
 
-    async function saveEntry(data: DailyChecklistInput) {
+    async function saveEntry(data: ChecklistBatch) {
         setFormError(null);
         try {
-            if (editor?.entry) {
-                await update.mutateAsync({ id: editor.entry.id, data });
-            } else {
-                await create.mutateAsync(data);
-            }
+            await batch.mutateAsync(data);
             setEditor(null);
-            setNotice(editor?.entry ? "Checklist entry updated." : "Checklist entry added.");
+            setNotice(editor?.entry ? "Checklist updated." : "Checklist saved.");
             // Make the saved date visible even if the form date was changed.
             setDate(data.date);
             setPage(1);
@@ -164,8 +150,17 @@ export default function DailyChecklistView() {
             {previewId !== null && <ChecklistPreviewModal id={previewId} userId={user.id} isAdmin={isAdmin} onClose={() => setPreviewId(null)} />}
             {settingsOpen && <ChecklistSettingsModal userId={user.id} onClose={() => setSettingsOpen(false)}
                 onSaved={() => { setSettingsOpen(false); setNotice("Checklist settings saved."); }} />}
-            {editor && <Modal isOpen onClose={() => { if (!saving) setEditor(null); }} title={editor.entry ? "Edit checklist entry" : "Add checklist entry"} size="lg">
-                <ChecklistForm key={editor.entry?.id ?? "new"} initialValues={getInitialValues(editor.entry, date)} onSubmit={saveEntry} onCancel={() => setEditor(null)} isSubmitting={saving} error={formError} isEditing={Boolean(editor.entry)} />
+            {editor && <Modal isOpen onClose={() => { if (!saving) setEditor(null); }} title={editor.entry ? "Edit checklist entry" : "Add checklist entry"} size="xl">
+                {editor.entry && editing.isError ? (
+                    <div role="alert">
+                        <p>{getApiErrorMessage(editing.error, "Unable to load the task.")}</p>
+                        <Button variant="outline" onClick={() => void editing.refetch()}>Retry</Button>
+                    </div>
+                ) : editor.entry && !editing.data ? <p role="status">Loading task and remarks…</p> : (
+                    <ChecklistForm key={editor.entry?.id ?? "new"} initialValues={editor.entry ? editing.data : undefined}
+                        date={date || todayInManila()} onSubmit={saveEntry} onCancel={() => setEditor(null)}
+                        isSubmitting={saving} error={formError} />
+                )}
             </Modal>}
         </section>
     );
