@@ -10,14 +10,14 @@ const settingsSelect = {
     checkedByPosition: true,
     approvedBy: true,
     approvedByPosition: true,
-} as const satisfies Prisma.UserSelect;
+} as const satisfies Prisma.ChecklistSettingsSelect;
 
-export function getSettings(id: number) {
-    return prisma.user.findUniqueOrThrow({ where: { id }, select: settingsSelect });
+export function getSettings() {
+    return prisma.checklistSettings.findUniqueOrThrow({ where: { id: 1 }, select: settingsSelect });
 }
 
-export function saveSettings(id: number, settings: ChecklistSettings) {
-    return prisma.user.update({ where: { id }, data: settings, select: settingsSelect });
+export function saveSettings(settings: ChecklistSettings) {
+    return prisma.checklistSettings.update({ where: { id: 1 }, data: settings, select: settingsSelect });
 }
 
 const includeOwner = {
@@ -82,11 +82,10 @@ export async function findChecklists(query: DailyChecklistQuery, ownerId?: numbe
 export async function findChecklistReport(id: number, ownerId?: number): Promise<DailyChecklistReport | null> {
     const permit = await prisma.dailyChecklist.findFirst({
         where: { id, ...(ownerId !== undefined && { userId: ownerId }) },
-        include: { user: { select: { name: true, ...settingsSelect } } },
+        include: includeOwner,
     });
     if (!permit) return null;
-    const { checkedBy, checkedByPosition, approvedBy, approvedByPosition } = permit.user;
-    return { ...mapChecklist(permit), settings: { checkedBy, checkedByPosition, approvedBy, approvedByPosition } };
+    return { ...mapChecklist(permit), settings: await getSettings() };
 }
 
 export async function createChecklist(userId: number, department: Department, input: ChecklistBatch) {

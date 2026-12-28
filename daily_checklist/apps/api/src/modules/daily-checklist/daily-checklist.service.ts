@@ -11,14 +11,18 @@ function isAdmin(actor: AuthUser) {
     return actor.roles.includes("ADMIN");
 }
 
+function requireAdmin(actor: AuthUser) {
+    if (!isAdmin(actor)) throw new AppError("Forbidden", 403, ErrorCodes.FORBIDDEN);
+}
+
 export function getSettings(actor: AuthUser) {
-    isAdmin(actor);
-    return repository.getSettings(actor.id);
+    requireAdmin(actor);
+    return repository.getSettings();
 }
 
 export function saveSettings(actor: AuthUser, settings: ChecklistSettings) {
-    isAdmin(actor);
-    return repository.saveSettings(actor.id, settings);
+    requireAdmin(actor);
+    return repository.saveSettings(settings);
 }
 
 export function getChecklists(actor: AuthUser, query: DailyChecklistQuery) {

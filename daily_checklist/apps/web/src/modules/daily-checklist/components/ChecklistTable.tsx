@@ -47,7 +47,7 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onView, 
         <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left">
                 <thead>
-                    <tr className="bg-[#344E66] text-white">
+                    <tr className="bg-[#1E3B2F] text-white">
                         {columns.map((header) => (
                             <th key={header} scope="col" className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">{header}</th>
                         ))}
@@ -64,7 +64,7 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onView, 
                                 {isAdmin && row.ownerName !== row.employeeName && <div className="mt-1 text-xs font-normal text-slate-500">Account: {row.ownerName}</div>}
                             </td>
                             <td className={`${cellClass} whitespace-nowrap text-slate-600`}>{row.date}</td>
-                            <td className={`${cellClass} min-w-48 max-w-sm font-semibold text-[#14243B]`}>
+                            <td className={`${cellClass} min-w-48 max-w-sm font-semibold text-[#1E3B2F]`}>
                                 <ul className="space-y-2">
                                     {row.tasks.map(task => <li key={task.taskName} className="whitespace-pre-wrap break-words">{task.taskName}</li>)}
                                 </ul>
@@ -72,11 +72,11 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onView, 
                             <td className={`${cellClass} max-w-64`}><PermitStatus permit={row} /></td>
                             <td className="border-b border-slate-200 px-3 py-2 align-middle">
                                 <div className="flex items-center gap-1">
-                                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-sky-700" onClick={() => onView(row.id)} aria-haspopup="dialog">
+                                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-[#1E3B2F]" onClick={() => onView(row.id)} aria-haspopup="dialog">
                                         <Eye className="size-4" /> View
                                     </Button>
                                     {row.userId === userId && <>
-                                        <Button variant="ghost" size="icon" aria-label={`Edit permit ${row.id}`} title="Edit permit" disabled={isBusy} onClick={() => onEdit(row)}><Pencil className="size-4 text-sky-700" /></Button>
+                                        <Button variant="ghost" size="icon" aria-label={`Edit permit ${row.id}`} title="Edit permit" disabled={isBusy} onClick={() => onEdit(row)}><Pencil className="size-4 text-[#1E3B2F]" /></Button>
                                         <Button variant="ghost" size="icon" aria-label={`Delete permit ${row.id}`} title="Delete entire permit" disabled={isBusy} onClick={() => onDelete(row)}><Trash2 className="size-4 text-red-600" /></Button>
                                     </>}
                                 </div>

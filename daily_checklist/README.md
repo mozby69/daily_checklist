@@ -32,7 +32,7 @@ Existing users are not assigned a made-up department during migration. In **Mana
 - **Edit** opens the entire permit. Add or remove tasks and remarks, change the name or date, and save to update the same ID. **Delete** removes the entire permit after confirmation.
 - **View** previews the selected permit. **Print** opens a new tab for its A4 landscape report. The list summarizes the statuses of its remarks.
 - USER accounts can access only their own permits. ADMIN accounts can filter all departments by date and department and can edit only their own permits. Everyone sharing a login can access its permits. Employee names do not control access.
-- **Settings** sets Checked By and Approved By names and positions for all reports on that account, including reprints.
+- **ADMIN → Daily Maintenance Checklist → Signatory settings** controls the Checked By and Approved By names and positions for every department. Employees see them on reports, including reprints. Reopen an existing preview to see updates. The migration copies one distinct nonempty active-admin configuration when available. If there are conflicting admin values or none, an admin must set them once. Legacy user columns remain for reference only.
 - Upgrade: stop the old API and web app and back up PostgreSQL before running the migration in Setup. Old rows had no permit ID. The migration combines each previous report (same account, employee name, department, date) under its lowest row ID and keeps all remarks. Previously separate submissions with those same fields cannot be distinguished. Reopen reports from the list because old bookmarks for other rows may no longer resolve. Deploy web and API together.
 - Fields: Employee name, Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are Pending (default), In Development, Completed and For Review.
 - Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Clear the date field to see the full history. The list sorts automatically by date (and department for ADMIN).
@@ -46,8 +46,8 @@ All routes require cookie authentication and an ADMIN or USER role.
 | Method | Route | Description |
 |---|---|---|
 | GET | /api/daily-checklist | List scoped rows; optional `date`, `department` (ADMIN only), `sort`, `page`, `limit` |
-| GET / PUT | /api/daily-checklist/settings | Read or replace the signed-in account's checkedBy, checkedByPosition, approvedBy and approvedByPosition strings (up to 150 characters each) |
-| GET | /api/daily-checklist/:id/report | One permit with account signatories |
+| GET / PUT | /api/daily-checklist/settings | ADMIN only. Read or replace the organization-wide checkedBy, checkedByPosition, approvedBy and approvedByPosition strings (up to 150 characters each) |
+| GET | /api/daily-checklist/:id/report | One permit with current organization-wide signatories |
 | POST | /api/daily-checklist | Create one permit |
 | PUT | /api/daily-checklist/:id | Update an owned permit with the current version. Stale versions return 409. |
 | DELETE | /api/daily-checklist/:id | Delete an owned permit and its contents |

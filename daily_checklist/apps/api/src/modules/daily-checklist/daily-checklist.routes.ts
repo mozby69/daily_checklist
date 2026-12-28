@@ -19,6 +19,7 @@ router.use((_req, res, next) => {
     next();
 });
 router.get("/", listChecklistController);
+router.use("/settings", authorize({ roles: ["ADMIN"] }));
 router.get("/settings", getSettingsController);
 router.put("/settings", saveSettingsController);
 router.get("/:id/report", getChecklistReportController);

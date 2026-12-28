@@ -5,7 +5,6 @@ import { ClipboardCheck, Settings, Plus, ChevronLeft, ChevronRight } from "lucid
 import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, type DailyChecklist, type ChecklistBatch, type DailyChecklistQuery, type Department } from "@repo/shared";
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import Modal from "@/components/common/ModalHeader";
 import SweetAlert from "@/lib/alerts/alert";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import ChecklistPreviewModal from "../components/ChecklistPreviewModal";
@@ -22,7 +21,7 @@ function todayInManila(): string {
     return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-const filterClass = "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100";
+const filterClass = "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[#7F8C6A] focus:ring-2 focus:ring-[#F5F0E6]";
 
 export default function DailyChecklistView() {
     const { user } = useAuth();
@@ -87,20 +86,20 @@ export default function DailyChecklistView() {
     if (!user) return null;
 
     return (
-        <section className="space-y-6 text-slate-900">
+        <section className="space-y-6 text-[#1E3B2F] [font-family:Arial,Helvetica,sans-serif]">
             <header className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-xl bg-[#DDF2FF] text-sky-700"><ClipboardCheck className="size-6" /></div>
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-[#F5F0E6] text-[#1E3B2F]"><ClipboardCheck className="size-6" /></div>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-[#14243B]">Daily Maintenance Checklist</h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-[#1E3B2F]">Daily Maintenance Checklist</h1>
                         <p className="mt-1 text-sm text-slate-500">{isAdmin ? "All departments" : user.department ? DEPARTMENT_LABELS[user.department] : "Department not assigned"}</p>
                     </div>
                 </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" size="lg" onClick={() => { setNotice(""); setSettingsOpen(true); }}>
-                        <Settings className="size-4" /> Settings
-                    </Button>
-                    <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-sky-700 text-white hover:bg-sky-800">
+                <div className="flex flex-wrap gap-3">
+                    {isAdmin && <Button variant="outline" size="lg" onClick={() => { setNotice(""); setSettingsOpen(true); }}>
+                        <Settings className="size-4" /> Signatory settings
+                    </Button>}
+                    <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-[#1E3B2F] text-white hover:bg-[#2F5744]">
                         <Plus className="size-4" /> Add entry
                     </Button>
                 </div>
@@ -114,7 +113,7 @@ export default function DailyChecklistView() {
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account</span>
-                            <p className="text-sm font-semibold text-[#14243B]">{user.name}</p>
+                            <p className="text-sm font-semibold text-[#1E3B2F]">{user.name}</p>
                         </div>
                         <span className="text-sm text-slate-500">{pagination?.total ?? 0} {pagination?.total === 1 ? "permit" : "permits"}</span>
                     </div>
@@ -155,16 +154,16 @@ export default function DailyChecklistView() {
             </div>
 
             {previewId !== null && <ChecklistPreviewModal id={previewId} userId={user.id} isAdmin={isAdmin} onClose={() => setPreviewId(null)} />}
-            {settingsOpen && <ChecklistSettingsModal userId={user.id} onClose={() => setSettingsOpen(false)}
-                onSaved={() => { setSettingsOpen(false); setNotice("Checklist settings saved."); }} />}
-            {editor && <Modal isOpen onClose={() => { if (!saving) setEditor(null); }} title={editor.entry ? "Edit checklist entry" : "Add checklist entry"} size="xl">
+            {isAdmin && settingsOpen && <ChecklistSettingsModal userId={user.id} onClose={() => setSettingsOpen(false)}
+                onSaved={() => { setSettingsOpen(false); setNotice("Signatories updated for all employees."); }} />}
+            {editor && (
                 <ChecklistForm key={editor.entry?.id ?? "new"} defaultName={user.name}
                     initialValues={editor.entry ? {
                         employeeName: editor.entry.employeeName, date: editor.entry.date, tasks: editor.entry.tasks,
                     } : undefined}
                     date={date || todayInManila()} onSubmit={saveEntry} onCancel={() => setEditor(null)}
                     isSubmitting={saving} error={formError} />
-            </Modal>}
+            )}
         </section>
     );
 }

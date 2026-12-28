@@ -37,7 +37,7 @@ export default function ChecklistReportView({ id, autoPrint }: { id: number; aut
                     <Link href={ROUTES.DAILY_CHECKLIST}><ArrowLeft className="size-4" /> Back to checklist</Link>
                 </Button>
                 <h2 className="text-sm font-semibold text-slate-600">Print preview</h2>
-                <Button type="button" disabled={!validId || !report || query.isError || query.isFetching} onClick={() => window.print()} className="h-10 gap-2 bg-[#1c354b] px-5 text-white hover:bg-slate-700">
+                <Button type="button" disabled={!validId || !report || query.isError || query.isFetching} onClick={() => window.print()} className="h-10 gap-2 bg-[#1E3B2F] px-5 text-white hover:bg-slate-700">
                     <Printer className="size-4" /> Print
                 </Button>
             </div>

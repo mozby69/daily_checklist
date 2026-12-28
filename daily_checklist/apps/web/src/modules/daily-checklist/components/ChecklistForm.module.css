@@ -1,0 +1,118 @@
+.dialog {
+    --forest: #1e3b2f;
+    --sage: #7f8c6a;
+    --sand: #c8b48a;
+    --cream: #f5f0e6;
+    --line: #d9ded3;
+    --pad: clamp(16px, 3vw, 30px);
+    margin: auto;
+    padding: 0;
+    width: min(950px, 95vw);
+    max-width: none;
+    max-height: 94dvh;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 24px 80px #14281f40;
+    background: #fcfbf8;
+    color: var(--forest);
+    font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+}
+.dialog[open], .form { display: flex; flex-direction: column; min-height: 0; }
+.dialog::backdrop { background: rgb(13 30 23 / 50%); backdrop-filter: blur(4px); }
+.dialog fieldset { min-width: 0; }
+.dialog button { cursor: pointer; }
+.dialog button:disabled { opacity: .55; cursor: wait; }
+.header, .footer, .taskBar, .remove { display: flex; align-items: center; gap: 12px; }
+.header {
+    flex: none;
+    background: var(--forest);
+    color: #fff;
+    padding: 19px var(--pad);
+    border-bottom: 3px solid var(--sand);
+}
+.header h2 { font-size: 21px; font-weight: 600; letter-spacing: -.45px; }
+.icon, .header button, .number { display: inline-grid; place-items: center; flex: none; }
+.icon { color: var(--cream); background: #ffffff12; border: 1px solid #c8b48a77; border-radius: 11px; width: 40px; height: 40px; }
+.header button { margin-left: auto; width: 34px; height: 34px; border-radius: 8px; color: var(--cream); }
+.header button:hover { background: #ffffff20; }
+.scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 20px; }
+.body { padding: 22px var(--pad) 24px; }
+.details { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+.label { display: block; min-width: 0; font-size: 13px; font-weight: 600; }
+.control {
+    display: block;
+    margin-top: 7px;
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd2c5;
+    border-radius: 8px;
+    background: white;
+    color: #22372d;
+    font: 400 14px/20px "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 1px 2px #1e3b2f06;
+}
+.control::placeholder { color: #70796f; }
+textarea.control { resize: vertical; field-sizing: content; max-height: 160px; }
+.control:focus { outline: 0; border-color: var(--sage); box-shadow: 0 0 0 3px rgb(127 140 106 / 19%); }
+.employee { display: block; position: relative; }
+.employee svg { position: absolute; left: 13px; top: 12px; color: #637455; }
+.employee input { padding-left: 38px; }
+.task { margin-top: 20px; background: #fff; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 2px 4px #1e3b2f05; }
+.taskHead { padding: 16px 19px; border-radius: 12px 12px 0 0; background: var(--cream); }
+.taskBar { justify-content: space-between; }
+.number { margin-right: 6px; width: 23px; height: 23px; border-radius: 6px; background: var(--forest); color: white; font-size: 12px; }
+.remark {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0, 1.45fr) 160px 164px minmax(0, 1fr);
+    gap: 15px;
+    padding: 17px 19px 14px;
+    border-top: 1px solid var(--line);
+}
+.remark textarea { min-height: 70px; }
+.remark:has(.removeRow) { padding-right: 53px; }
+.remove, .removeRow { color: #983e36; font-size: 12px; font-weight: 600; gap: 5px; }
+.removeRow { position: absolute; right: 10px; top: 47px; }
+.options { display: flex; margin-top: 7px; border-radius: 8px; padding: 3px; background: #f1f3ed; border: 1px solid var(--line); }
+.options label { flex: 1; position: relative; cursor: pointer; }
+.options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.options span { display: grid; place-items: center; border-radius: 5px; height: 34px; font-size: 13px; color: #465442; font-weight: 500; }
+.options input:checked + span { color: #fff; background: var(--forest); font-weight: 600; }
+.options input[value="null"]:checked + span { color: var(--forest); background: white; box-shadow: 0 1px 4px #1e3b2f24; }
+.options input:focus-visible + span { outline: 2px solid var(--sage); outline-offset: 1px; }
+.addRemark { margin: 0 0 12px 10px; color: #385535; font-size: 13px; font-weight: 600; }
+.footer { flex: none; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 16px var(--pad); background: white; }
+.footer button { height: 42px; padding: 0 17px; font-size: 14px; font-weight: 600; gap: 8px; }
+.addTask { margin-right: auto; border-color: var(--sage); color: var(--forest); background: white; }
+.addTask:hover, .cancel:hover, .addRemark:hover { background: #edf1e8; color: var(--forest); }
+.save { background: var(--forest); color: white; }
+.save:hover { background: #305741; }
+@media (max-width: 890px) {
+    .remark { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .remark > label:first-child, .remark > label:last-of-type { grid-column: 1 / -1; }
+    .remark:has(.removeRow) { padding-right: 19px; }
+    .removeRow { top: 9px; }
+}
+@media (max-width: 540px) {
+    .dialog { width: calc(100vw - 16px); border-radius: 13px; --pad: 13px; max-height: 97dvh; }
+    .header { gap: 9px; padding-block: 12px; }
+    .header h2 { font-size: 18px; }
+    .icon { height: 34px; width: 34px; }
+    .body { padding-block: 10px; }
+    .details { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .task { margin-top: 10px; }
+    .taskHead, .remark, .remark:has(.removeRow) { padding: 10px 12px; gap: 8px; }
+    .taskBar { flex-wrap: wrap; gap: 6px; }
+    .control { font-size: 16px; margin-top: 4px; }
+    .addRemark { margin-bottom: 6px; }
+    .remark textarea { min-height: 54px; }
+    .answer { grid-column: 1 / -1; }
+    .remark > label { grid-column: 1 / -1; }
+    .removeRow { top: 5px; }
+    .footer { gap: 5px; padding-block: 11px; }
+    .footer button { padding: 0 9px; font-size: 13px; gap: 5px; }
+    .save svg { display: none; }
+}

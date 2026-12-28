@@ -118,3 +118,14 @@ model DailyChecklist {
   @@index([date])
   @@map("daily_checklists")
 }
+
+// The database constrains this table to a single organization-wide row.
+model ChecklistSettings {
+  id                 Int    @id @default(1)
+  checkedBy          String @default("") @map("checked_by") @db.VarChar(150)
+  checkedByPosition  String @default("") @map("checked_by_position") @db.VarChar(150)
+  approvedBy         String @default("") @map("approved_by") @db.VarChar(150)
+  approvedByPosition String @default("") @map("approved_by_position") @db.VarChar(150)
+
+  @@map("checklist_settings")
+}

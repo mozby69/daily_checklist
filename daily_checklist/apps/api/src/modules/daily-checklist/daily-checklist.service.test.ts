@@ -130,11 +130,18 @@ describe("checklist contracts", () => {
         expect(dailyChecklistInputSchema.safeParse({ ...input, employeeName: " " }).success).toBe(false);
     });
 
-    it.each([user, admin])("restricts settings to account $id", async (actor) => {
-        await service.getSettings(actor);
-        await service.saveSettings(actor, settings);
-        expect(repository.getSettings).toHaveBeenCalledWith(actor.id);
-        expect(repository.saveSettings).toHaveBeenCalledWith(actor.id, settings);
+    it("stores one shared set of signatories without an account ID", async () => {
+        await service.getSettings(admin);
+        await service.saveSettings(admin, settings);
+        expect(repository.getSettings).toHaveBeenCalledWith();
+        expect(repository.saveSettings).toHaveBeenCalledWith(settings);
+    });
+
+    it("prevents users from reading or writing the admin settings endpoint", () => {
+        expect(() => service.getSettings(user)).toThrow("Forbidden");
+        expect(() => service.saveSettings(user, settings)).toThrow("Forbidden");
+        expect(repository.getSettings).not.toHaveBeenCalled();
+        expect(repository.saveSettings).not.toHaveBeenCalled();
     });
 
     it("rejects account overrides and oversized signatories", () => {
