@@ -1,7 +1,7 @@
 import { AppError } from "@/errors/app-error";
 import { ErrorCodes } from "@/errors/error-codes";
 import type { AuthUser } from "@/modules/auth/auth.types";
-import type { DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
+import type { ChecklistSettings, DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
 import * as repository from "./daily-checklist.repository";
 
 function isAdmin(actor: AuthUser) {
@@ -9,6 +9,16 @@ function isAdmin(actor: AuthUser) {
         throw new AppError("Forbidden", 403, ErrorCodes.FORBIDDEN);
     }
     return actor.roles.includes("ADMIN");
+}
+
+export function getSettings(actor: AuthUser) {
+    isAdmin(actor);
+    return repository.getSettings(actor.id);
+}
+
+export function saveSettings(actor: AuthUser, settings: ChecklistSettings) {
+    isAdmin(actor);
+    return repository.saveSettings(actor.id, settings);
 }
 
 export function getChecklists(actor: AuthUser, query: DailyChecklistQuery) {

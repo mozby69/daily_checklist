@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,24 @@ import ChecklistReportSheet from "../components/ChecklistReportSheet";
 import { useChecklistReport } from "../hooks/useDailyChecklist";
 import styles from "./ChecklistReportView.module.css";
 
-export default function ChecklistReportView({ id }: { id: number }) {
+export default function ChecklistReportView({ id, autoPrint }: { id: number; autoPrint: boolean }) {
     const { user } = useAuth();
     const isAdmin = user?.roles.includes("ADMIN") ?? false;
     const validId = Number.isInteger(id) && id > 0 && id <= 2147483647;
     const query = useChecklistReport(user?.id ?? 0, isAdmin, id);
     const report = query.data?.data;
+    const printed = useRef(false);
+
+    useEffect(() => {
+        if (!autoPrint || !report || query.isError || query.isFetching || printed.current) return;
+        let cancelled = false;
+        void document.fonts.ready.then(() => {
+            if (cancelled || printed.current) return;
+            printed.current = true;
+            window.print();
+        });
+        return () => { cancelled = true; };
+    }, [autoPrint, report, query.isError, query.isFetching]);
 
     return (
         <main className={styles.page}>

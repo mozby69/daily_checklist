@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DailyChecklist, DailyChecklistInput } from "@repo/shared";
-import { dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
+import { checklistSettingsSchema, dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
 import type { AuthUser } from "@/modules/auth/auth.types";
 import * as repository from "./daily-checklist.repository";
 import * as service from "./daily-checklist.service";
 
 vi.mock("./daily-checklist.repository", () => ({
+    getSettings: vi.fn(),
+    saveSettings: vi.fn(),
     findChecklists: vi.fn(),
     findChecklistReport: vi.fn(),
     createChecklist: vi.fn(),
@@ -18,9 +20,10 @@ const user: AuthUser = {
 };
 const admin: AuthUser = { ...user, id: 20, roles: ["ADMIN"], department: "AUDIT" };
 const input: DailyChecklistInput = {
-    date: "2026-12-22", taskName: "Project SSP", answer: null,
+    employeeName: "Employee One", date: "2026-12-22", taskName: "Project SSP", answer: null,
     remarks: "Design architecture", status: "IN_DEVELOPMENT", notes: "",
 };
+const settings = { checkedBy: "Supervisor", checkedByPosition: "Head", approvedBy: "Director", approvedByPosition: "CFO" };
 const entry: DailyChecklist = {
     ...input, id: 1, userId: user.id, ownerName: user.name, department: "MIS",
     createdAt: "2026-12-22T00:00:00.000Z", updatedAt: "2026-12-22T00:00:00.000Z",
@@ -46,14 +49,14 @@ describe("checklist access policy", () => {
     });
 
     it("scopes printable reports by the authenticated USER", async () => {
-        const report = { userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
+        const report = { settings, employeeName: entry.employeeName, userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
         vi.mocked(repository.findChecklistReport).mockResolvedValue(report);
         await expect(service.getChecklistReport(user, entry.id)).resolves.toEqual(report);
         expect(repository.findChecklistReport).toHaveBeenCalledWith(entry.id, user.id);
     });
 
     it("allows administrators to view another employee's printable report", async () => {
-        const report = { userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
+        const report = { settings, employeeName: entry.employeeName, userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
         vi.mocked(repository.findChecklistReport).mockResolvedValue(report);
         await expect(service.getChecklistReport(admin, entry.id)).resolves.toEqual(report);
         expect(repository.findChecklistReport).toHaveBeenCalledWith(entry.id, undefined);
@@ -115,6 +118,25 @@ describe("checklist access policy", () => {
 });
 
 describe("checklist contracts", () => {
+    it("accepts Pending and normalizes employee names", () => {
+        expect(dailyChecklistInputSchema.parse({ ...input, status: "PENDING", employeeName: "  Employee   One " }))
+            .toMatchObject({ status: "PENDING", employeeName: "Employee One" });
+        expect(dailyChecklistInputSchema.safeParse({ ...input, employeeName: " " }).success).toBe(false);
+    });
+
+    it.each([user, admin])("restricts settings to account $id", async (actor) => {
+        await service.getSettings(actor);
+        await service.saveSettings(actor, settings);
+        expect(repository.getSettings).toHaveBeenCalledWith(actor.id);
+        expect(repository.saveSettings).toHaveBeenCalledWith(actor.id, settings);
+    });
+
+    it("rejects account overrides and oversized signatories", () => {
+        expect(checklistSettingsSchema.safeParse({ ...settings, userId: 123 }).success).toBe(false);
+        expect(checklistSettingsSchema.safeParse({ ...settings, approvedBy: "X".repeat(151) }).success).toBe(false);
+        expect(() => service.saveSettings({ ...user, roles: [] }, settings)).toThrow("Forbidden");
+    });
+
     it.each([true, false, null])("accepts answer %s", (answer) => {
         expect(dailyChecklistInputSchema.parse({ ...input, answer }).answer).toBe(answer);
     });

@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
+import { checklistSettingsSchema, dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
 
+export const settingsRequestSchema = z.object({ body: checklistSettingsSchema });
 export const listChecklistRequestSchema = z.object({ query: dailyChecklistQuerySchema });
 export const createChecklistRequestSchema = z.object({ body: dailyChecklistInputSchema });
 const entryParams = z.object({ id: z.coerce.number().int().positive().max(2147483647) });

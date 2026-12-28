@@ -33,6 +33,11 @@ export default function ChecklistForm({
 
     return (
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+            <label className={labelClass}>
+                Name
+                <input className={`mt-1.5 ${controlClass}`} maxLength={150} autoComplete="off" placeholder="Employee’s full name" disabled={isSubmitting} {...register("employeeName")} />
+                <FieldError message={errors.employeeName?.message} />
+            </label>
             <div className="grid gap-4 sm:grid-cols-2">
                 <label className={labelClass}>
                     Date

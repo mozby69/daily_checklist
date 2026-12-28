@@ -100,3 +100,39 @@
     .table thead { display: table-header-group; }
     .table tr { break-inside: avoid; page-break-inside: avoid; }
 }
+
+.pending { background: #ffedd5; color: #873b0b; }
+.nameLine strong { overflow-wrap: anywhere; }
+
+.signatories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin: 36px 5% 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    break-inside: avoid;
+}
+
+.signatories > div {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.signatories > div > span { white-space: nowrap; }
+.signatories > div > div {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.signatories strong {
+    display: block;
+    border-bottom: 1px solid currentColor;
+    min-height: 1.5em;
+    font-weight: 500;
+}
+
+.signatories strong + span { display: block; font-size: 0.95em; }

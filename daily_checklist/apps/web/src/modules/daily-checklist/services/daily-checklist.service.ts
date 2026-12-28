@@ -1,5 +1,5 @@
 import api from "@/lib/api/api-client";
-import type { ApiResponse, DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport } from "@repo/shared";
+import type { ApiResponse, ChecklistSettings, DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport } from "@repo/shared";
 
 const endpoint = "/daily-checklist";
 
@@ -26,4 +26,14 @@ export async function updateChecklist(id: number, data: DailyChecklistInput) {
 export async function deleteChecklist(id: number) {
     const response = await api.delete<ApiResponse<null>>(`${endpoint}/${id}`);
     return response.data;
+}
+
+export async function getSettings() {
+    const response = await api.get<ApiResponse<ChecklistSettings>>(`${endpoint}/settings`);
+    return response.data.data;
+}
+
+export async function saveSettings(data: ChecklistSettings) {
+    const response = await api.put<ApiResponse<ChecklistSettings>>(`${endpoint}/settings`, data);
+    return response.data.data;
 }

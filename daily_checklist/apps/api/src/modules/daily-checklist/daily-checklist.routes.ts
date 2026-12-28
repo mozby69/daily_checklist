@@ -2,6 +2,8 @@ import { Router } from "express";
 import { authenticate } from "@/middleware/authenticate.middleware";
 import { authorize } from "@/middleware/authorize.middleware";
 import {
+    getSettingsController,
+    saveSettingsController,
     listChecklistController,
     getChecklistReportController,
     createChecklistController,
@@ -17,6 +19,8 @@ router.use((_req, res, next) => {
     next();
 });
 router.get("/", listChecklistController);
+router.get("/settings", getSettingsController);
+router.put("/settings", saveSettingsController);
 router.get("/:id/report", getChecklistReportController);
 router.post("/", createChecklistController);
 router.put("/:id", updateChecklistController);

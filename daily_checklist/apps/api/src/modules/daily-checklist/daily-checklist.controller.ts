@@ -5,6 +5,7 @@ import { ErrorCodes } from "@/errors/error-codes";
 import { sendSuccess } from "@/lib/http/response";
 import * as service from "./daily-checklist.service";
 import {
+    settingsRequestSchema,
     listChecklistRequestSchema,
     getChecklistReportRequestSchema,
     createChecklistRequestSchema,
@@ -25,6 +26,15 @@ function actor(req: Request) {
         throw new AppError("Unauthorized", 401, ErrorCodes.UNAUTHORIZED);
     }
     return req.user;
+}
+
+export async function getSettingsController(req: Request, res: Response) {
+    return sendSuccess(res, await service.getSettings(actor(req)));
+}
+
+export async function saveSettingsController(req: Request, res: Response) {
+    const { body } = parse(settingsRequestSchema, { body: req.body });
+    return sendSuccess(res, await service.saveSettings(actor(req), body));
 }
 
 export async function listChecklistController(req: Request, res: Response) {

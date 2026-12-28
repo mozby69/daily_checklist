@@ -1,4 +1,4 @@
-import type { DailyChecklistInput, Department } from "../../schemas/daily-checklist/daily-checklist.schema";
+import type { ChecklistSettings, DailyChecklistInput, Department } from "../../schemas/daily-checklist/daily-checklist.schema";
 
 export type DailyChecklist = DailyChecklistInput & {
     id: number;
@@ -10,6 +10,7 @@ export type DailyChecklist = DailyChecklistInput & {
 };
 
 // A complete, unpaginated printable report for one employee, date and department.
-export type DailyChecklistReport = Pick<DailyChecklist, "userId" | "ownerName" | "department" | "date"> & {
+export type DailyChecklistReport = Pick<DailyChecklist, "employeeName" | "userId" | "ownerName" | "department" | "date"> & {
+    settings: ChecklistSettings;
     entries: DailyChecklist[];
 };

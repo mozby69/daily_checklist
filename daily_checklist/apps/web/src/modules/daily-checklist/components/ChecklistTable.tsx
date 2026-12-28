@@ -1,21 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { Check, Eye, Pencil, Trash2 } from "lucide-react";
 import { CHECKLIST_STATUS_LABELS, DEPARTMENT_LABELS, type ChecklistStatus, type DailyChecklist } from "@repo/shared";
 import { Button } from "@/components/ui/button";
 
 const statusStyles: Record<ChecklistStatus, string> = {
+    PENDING: "bg-orange-100 text-orange-900",
     IN_DEVELOPMENT: "bg-blue-100 text-blue-800",
     COMPLETED: "bg-emerald-100 text-emerald-800",
     FOR_REVIEW: "bg-amber-100 text-amber-900",
 };
 
-const headers = ["Date", "Task name / description", "Yes", "No", "Remarks / concerns", "Status", "Notes", "Actions"];
+const headers = ["Employee", "Date", "Task name / description", "Yes", "No", "Remarks / concerns", "Status", "Notes", "Actions"];
 const cellClass = "border-b border-r border-slate-200 px-4 py-3 align-top text-sm";
 const groupCellClass = "border-b border-r border-slate-200 bg-slate-100 px-4 py-3 align-middle text-sm";
 function sameDateGroup(a: DailyChecklist, b: DailyChecklist) {
-    return a.date === b.date && a.userId === b.userId && a.department === b.department;
+    return a.employeeName === b.employeeName && a.date === b.date && a.userId === b.userId && a.department === b.department;
 }
 function sameTaskGroup(a: DailyChecklist, b: DailyChecklist) {
     return sameDateGroup(a, b) && a.taskName === b.taskName;
@@ -31,12 +31,13 @@ type Props = {
     userId: number;
     isAdmin: boolean;
     isBusy: boolean;
+    onView: (id: number) => void;
     onEdit: (entry: DailyChecklist) => void;
     onDelete: (entry: DailyChecklist) => void;
 };
 
-export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onEdit, onDelete }: Props) {
-    const columns = isAdmin ? ["Department", "Employee", ...headers] : headers;
+export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onView, onEdit, onDelete }: Props) {
+    const columns = isAdmin ? ["Department", ...headers] : headers;
 
     return (
         <div className="overflow-x-auto">
@@ -53,10 +54,12 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onEdit, 
                         <tr><td colSpan={columns.length} className="px-4 py-16 text-center text-sm text-slate-500">No checklist entries match the selected filters.</td></tr>
                     ) : rows.map((row, i) => (
                         <tr key={row.id} className={i % 2 === 0 ? "bg-white" : "bg-slate-50"}>
-                            {isAdmin && <>
-                                <td className={`${cellClass} min-w-36 text-xs font-medium text-slate-700`}>{DEPARTMENT_LABELS[row.department]}</td>
-                                <td className={`${cellClass} min-w-32 font-medium text-slate-800`}>{row.ownerName}</td>
-                            </>}
+                            {isAdmin && <td className={`${cellClass} min-w-36 text-xs font-medium text-slate-700`}>{DEPARTMENT_LABELS[row.department]}</td>}
+                            {groupSpan(rows, i, sameDateGroup) > 0 &&
+                                <td rowSpan={groupSpan(rows, i, sameDateGroup)} className={`${groupCellClass} min-w-32 font-medium break-words text-slate-800`}>
+                                    {row.employeeName}
+                                    {isAdmin && row.ownerName !== row.employeeName && <div className="mt-1 text-xs font-normal text-slate-500">Account: {row.ownerName}</div>}
+                                </td>}
                             {groupSpan(rows, i, sameDateGroup) > 0 &&
                                 <td rowSpan={groupSpan(rows, i, sameDateGroup)} className={`${groupCellClass} whitespace-nowrap font-medium text-slate-600`}>{row.date}</td>}
                             {groupSpan(rows, i, sameTaskGroup) > 0 &&
@@ -70,10 +73,8 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onEdit, 
                             <td className={`${cellClass} min-w-36 whitespace-pre-wrap text-slate-600 break-words`}>{row.notes || "—"}</td>
                             <td className="border-b border-slate-200 px-3 py-2 align-top">
                                 <div className="flex items-center gap-1">
-                                    <Button asChild variant="outline" size="sm" className="h-8 gap-1.5 text-sky-700">
-                                        <Link href={`/checklist-report/${row.id}`} title="View printable daily checklist (opens in a new tab)" target="_blank" rel="noopener noreferrer">
-                                            <Eye className="size-4" /> View
-                                        </Link>
+                                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-sky-700" onClick={() => onView(row.id)} aria-haspopup="dialog">
+                                        <Eye className="size-4" /> View
                                     </Button>
                                     {row.userId === userId && <>
                                         <Button variant="ghost" size="icon" aria-label={`Edit ${row.taskName}`} title="Edit entry" disabled={isBusy} onClick={() => onEdit(row)}><Pencil className="size-4 text-sky-700" /></Button>

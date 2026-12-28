@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ClipboardCheck, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { ClipboardCheck, Settings, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, type DailyChecklist, type DailyChecklistInput, type DailyChecklistQuery, type Department } from "@repo/shared";
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/common/ModalHeader";
 import SweetAlert from "@/lib/alerts/alert";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
+import ChecklistPreviewModal from "../components/ChecklistPreviewModal";
+import ChecklistSettingsModal from "../components/ChecklistSettingsModal";
 import ChecklistForm from "../components/ChecklistForm";
 import ChecklistTable from "../components/ChecklistTable";
 import { useCreateChecklist, useDailyChecklists, useDeleteChecklist, useUpdateChecklist } from "../hooks/useDailyChecklist";
@@ -24,11 +26,11 @@ const filterClass = "h-10 rounded-lg border border-slate-200 bg-white px-3 text-
 
 function getInitialValues(entry: DailyChecklist | null, date: string): DailyChecklistInput {
     return entry ? {
-        date: entry.date, taskName: entry.taskName, answer: entry.answer,
+        employeeName: entry.employeeName, date: entry.date, taskName: entry.taskName, answer: entry.answer,
         remarks: entry.remarks, status: entry.status, notes: entry.notes,
     } : {
-        date: date || todayInManila(), taskName: "", answer: null,
-        remarks: "", status: "IN_DEVELOPMENT", notes: "",
+        employeeName: "", date: date || todayInManila(), taskName: "", answer: null,
+        remarks: "", status: "PENDING", notes: "",
     };
 }
 
@@ -38,6 +40,8 @@ export default function DailyChecklistView() {
     const [date, setDate] = useState(todayInManila);
     const [department, setDepartment] = useState<Department | undefined>();
     const [page, setPage] = useState(1);
+    const [previewId, setPreviewId] = useState<number | null>(null);
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const [editor, setEditor] = useState<{ entry: DailyChecklist | null } | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
     const [notice, setNotice] = useState("");
@@ -99,9 +103,14 @@ export default function DailyChecklistView() {
                         <p className="mt-1 text-sm text-slate-500">{isAdmin ? "All departments" : user.department ? DEPARTMENT_LABELS[user.department] : "Department not assigned"}</p>
                     </div>
                 </div>
-                <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-sky-700 text-white hover:bg-sky-800">
-                    <Plus className="size-4" /> Add entry
-                </Button>
+                <div className="flex gap-3">
+                    <Button variant="outline" size="lg" onClick={() => { setNotice(""); setSettingsOpen(true); }}>
+                        <Settings className="size-4" /> Settings
+                    </Button>
+                    <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-sky-700 text-white hover:bg-sky-800">
+                        <Plus className="size-4" /> Add entry
+                    </Button>
+                </div>
             </header>
 
             {!user.department && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Your account needs an assigned department before you can add entries. Contact an administrator or use Access Control if you are an admin.</p>}
@@ -111,7 +120,7 @@ export default function DailyChecklistView() {
                 <div className="border-b border-slate-200 p-5">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Name</span>
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account</span>
                             <p className="text-sm font-semibold text-[#14243B]">{user.name}</p>
                         </div>
                         <span className="text-sm text-slate-500">{pagination?.total ?? 0} entries</span>
@@ -139,7 +148,7 @@ export default function DailyChecklistView() {
                         <Button variant="outline" onClick={() => void list.refetch()}>Retry</Button>
                     </div>
                 ) : (
-                    <ChecklistTable rows={rows} userId={user.id} isAdmin={isAdmin} isBusy={saving || remove.isPending} onEdit={openEditor} onDelete={(entry) => void deleteEntry(entry)} />
+                    <ChecklistTable rows={rows} userId={user.id} isAdmin={isAdmin} isBusy={saving || remove.isPending} onView={setPreviewId} onEdit={openEditor} onDelete={(entry) => void deleteEntry(entry)} />
                 )}
                 {pagination && (
                     <div className="flex items-center justify-between gap-3 px-5 py-4 text-sm text-slate-500">
@@ -152,6 +161,9 @@ export default function DailyChecklistView() {
                 )}
             </div>
 
+            {previewId !== null && <ChecklistPreviewModal id={previewId} userId={user.id} isAdmin={isAdmin} onClose={() => setPreviewId(null)} />}
+            {settingsOpen && <ChecklistSettingsModal userId={user.id} onClose={() => setSettingsOpen(false)}
+                onSaved={() => { setSettingsOpen(false); setNotice("Checklist settings saved."); }} />}
             {editor && <Modal isOpen onClose={() => { if (!saving) setEditor(null); }} title={editor.entry ? "Edit checklist entry" : "Add checklist entry"} size="lg">
                 <ChecklistForm key={editor.entry?.id ?? "new"} initialValues={getInitialValues(editor.entry, date)} onSubmit={saveEntry} onCancel={() => setEditor(null)} isSubmitting={saving} error={formError} isEditing={Boolean(editor.entry)} />
             </Modal>}

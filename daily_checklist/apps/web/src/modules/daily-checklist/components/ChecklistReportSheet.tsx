@@ -2,6 +2,7 @@ import { CHECKLIST_STATUS_LABELS, DEPARTMENT_LABELS, type DailyChecklist, type D
 import styles from "./ChecklistReportSheet.module.css";
 
 const statusClasses: Record<ChecklistStatus, string> = {
+    PENDING: styles.pending,
     IN_DEVELOPMENT: styles.inDevelopment,
     COMPLETED: styles.completed,
     FOR_REVIEW: styles.forReview,
@@ -32,7 +33,7 @@ export default function ChecklistReportSheet({ report }: { report: DailyChecklis
             <h1 className={styles.title}>{departmentName} DAILY MAINTENANCE CHECKLIST</h1>
             <div className={styles.nameLine}>
                 <span>Name:</span>
-                <strong>{report.ownerName}</strong>
+                <strong>{report.employeeName}</strong>
             </div>
             <table className={styles.table}>
                 <colgroup>
@@ -76,6 +77,16 @@ export default function ChecklistReportSheet({ report }: { report: DailyChecklis
                     )))}
                 </tbody>
             </table>
+            <footer className={styles.signatories}>
+                <div>
+                    <span>Checked By:</span>
+                    <div><strong>{report.settings.checkedBy}</strong><span>{report.settings.checkedByPosition}</span></div>
+                </div>
+                <div>
+                    <span>Approved By:</span>
+                    <div><strong>{report.settings.approvedBy}</strong><span>{report.settings.approvedByPosition}</span></div>
+                </div>
+            </footer>
         </article>
     );
 }

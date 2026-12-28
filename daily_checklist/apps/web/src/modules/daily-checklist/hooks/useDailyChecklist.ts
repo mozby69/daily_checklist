@@ -19,6 +19,7 @@ export function useChecklistReport(userId: number, isAdmin: boolean, id: number)
     return useQuery({
         queryKey: [...checklistKey, "report", userId, isAdmin, id],
         queryFn: () => service.getChecklistReport(id),
+        staleTime: 0,
         enabled: userId > 0 && Number.isInteger(id) && id > 0 && id <= 2147483647,
         refetchOnWindowFocus: true,
     });
@@ -45,5 +46,25 @@ export function useDeleteChecklist() {
     return useMutation({
         mutationFn: service.deleteChecklist,
         onSuccess: () => queryClient.invalidateQueries({ queryKey: checklistKey }),
+    });
+}
+
+export function useChecklistSettings(userId: number) {
+    return useQuery({
+        queryKey: [...checklistKey, "settings", userId],
+        queryFn: service.getSettings,
+        staleTime: 0,
+        refetchOnWindowFocus: false,
+    });
+}
+
+export function useSaveChecklistSettings(userId: number) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: service.saveSettings,
+        onSuccess: (settings) => {
+            client.setQueryData([...checklistKey, "settings", userId], settings);
+            return client.invalidateQueries({ queryKey: [...checklistKey, "report"] });
+        },
     });
 }

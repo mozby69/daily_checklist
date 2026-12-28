@@ -30,9 +30,12 @@ Existing users are not assigned a made-up department during migration. In **Mana
 
 - USER: list, create, edit, and delete only their own checklist rows; date filtering is available.
 - ADMIN: view every user's rows, filter by department and date, and sort by department/date. An admin can also manage their own entries, but other users' entries are view-only.
-- Select **View** on a row to open the full employee/department/date checklist in a separate tab. **Print** opens the browser print dialog using an A4 landscape layout. The report contains all matching entries, even those beyond the current list page.
-- Each record represents one checklist row. The UI visually groups consecutive rows with the same date, owner, department and task name. Reuse the same task name to add multiple activities under that task.
-- Fields: Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are In Development, Completed and For Review.
+- Select **View** for an in-page preview. **Print** opens a new tab and starts the browser print dialog using an A4 landscape layout. The report contains all matching entries, even those beyond the current list page.
+- On shared accounts, enter the same full name consistently. Reports group by account, exact employee name (after whitespace normalization), department and date. Names do not control access. Everyone using the same login can read and change that account's entries and settings. Use separate logins for individual privacy.
+- **Settings** controls the Checked By and Approved By names and positions on the account. These labels appear on all reports, including reprints of previous dates. They are not approval records.
+- When upgrading, run the migrations and regenerate Prisma before starting the new API. Existing entries inherit their account's name. Edit those names if needed. Signatories start blank.
+- Each record represents one checklist row. The UI visually groups consecutive rows with the same date, employee name, account, department and task name. Reuse the same task name to add multiple activities under that task.
+- Fields: Employee name, Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are Pending (default), In Development, Completed and For Review.
 - Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Clear the date field to see the full history. The list sorts automatically by date (and department for ADMIN).
 - Department is captured from the authenticated user when a row is created. Reassigning an employee does not rewrite historical checklist records.
 - User deletion is blocked while a checklist entry references that account, to avoid losing checklist history. Deactivate the account instead.
@@ -44,6 +47,7 @@ All routes require cookie authentication and an ADMIN or USER role.
 | Method | Route | Description |
 |---|---|---|
 | GET | /api/daily-checklist | List scoped rows; optional `date`, `department` (ADMIN only), `sort`, `page`, `limit` |
+| GET / PUT | /api/daily-checklist/settings | Read or replace the signed-in account's checkedBy, checkedByPosition, approvedBy and approvedByPosition strings (up to 150 characters each) |
 | GET | /api/daily-checklist/:id/report | Full printable report for the selected record’s employee, date and department; USER is scoped to their own records |
 | POST | /api/daily-checklist | Add an entry for the authenticated user |
 | PUT | /api/daily-checklist/:id | Replace an owned entry's editable fields |
@@ -53,6 +57,7 @@ Create and update bodies use the shared Zod schema:
 
 ```json
 {
+  "employeeName": "Alex Reyes",
   "date": "2026-12-22",
   "taskName": "PROJECT SSP — System Architecture",
   "answer": true,

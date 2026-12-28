@@ -28,6 +28,7 @@ export const DEPARTMENT_LABELS: Record<Department, string> = {
 };
 
 export const CHECKLIST_STATUSES = [
+    "PENDING",
     "IN_DEVELOPMENT",
     "COMPLETED",
     "FOR_REVIEW",
@@ -37,12 +38,23 @@ export const checklistStatusSchema = z.enum(CHECKLIST_STATUSES);
 export type ChecklistStatus = z.infer<typeof checklistStatusSchema>;
 
 export const CHECKLIST_STATUS_LABELS: Record<ChecklistStatus, string> = {
+    PENDING: "Pending",
     IN_DEVELOPMENT: "In Development",
     COMPLETED: "Completed",
     FOR_REVIEW: "For Review",
 };
 
+const signatoryField = z.string().trim().max(150);
+export const checklistSettingsSchema = z.strictObject({
+    checkedBy: signatoryField,
+    checkedByPosition: signatoryField,
+    approvedBy: signatoryField,
+    approvedByPosition: signatoryField,
+});
+export type ChecklistSettings = z.infer<typeof checklistSettingsSchema>;
+
 export const dailyChecklistInputSchema = z.strictObject({
+    employeeName: z.string().trim().min(1, "Name is required").max(150).transform(name => name.replace(/\s+/g, " ")),
     date: z.iso.date(),
     taskName: z.string().trim().min(1, "Task name is required").max(250),
     // null represents a row with neither Yes nor No checked.
