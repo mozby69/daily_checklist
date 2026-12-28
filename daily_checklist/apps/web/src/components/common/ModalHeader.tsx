@@ -54,12 +54,12 @@ export default function Modal({
                 aria-modal="true"
                 aria-labelledby={title ? titleId : undefined}
                 aria-label={title ? undefined : "Workspace dialog"}
-                className={`flex max-h-[90dvh] min-w-0 w-full flex-col overflow-hidden rounded-2xl
-                    bg-white text-[#1E3B2F] shadow-2xl ${sizeClasses[size]}`}
+                className={`flex max-h-[90dvh] min-w-0 w-full flex-col overflow-hidden rounded-xl
+                    bg-white text-[#202B26] shadow-xl ${sizeClasses[size]}`}
                 style={{ fontFamily: workspaceTheme.font }}
             >
                 {title && (
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-b-[3px] border-[#C8B48A] bg-[#1E3B2F] px-4 py-4 text-[#F5F0E6] sm:px-6">
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E7E4] bg-white px-4 py-4 text-[#183D32] sm:px-6">
                         <h2 id={titleId} className="text-lg font-semibold tracking-tight">
                             {title}
                         </h2>
@@ -67,17 +67,17 @@ export default function Modal({
                             type="button"
                             onClick={onClose}
                             aria-label="Close modal"
-                            className="grid size-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#C8B48A]"
+                            className="grid size-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-[#EAF1EC] focus-visible:outline-2 focus-visible:outline-[#28745C]"
                         >
                             <X size={20} />
                         </button>
                     </div>
                 )}
-                <div className="min-h-0 overflow-auto overscroll-contain bg-[#FCFBF8] p-4 sm:p-6">
+                <div className="min-h-0 overflow-auto overscroll-contain bg-white p-4 sm:p-6">
                     {children}
                 </div>
                 {footer && (
-                    <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#C8B48A]/60 bg-white px-4 py-4 sm:px-6">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#E2E7E4] bg-white px-4 py-4 sm:px-6">
                         {footer}
                     </div>
                 )}

@@ -79,22 +79,22 @@ export default function Sidebar() {
       `}
       style={{
         backgroundColor: COLORS.sidebar,
-        borderColor: COLORS.border,
-        color: COLORS.text,
+        borderColor: COLORS.sidebarBorder,
+        color: COLORS.sidebarText,
         fontFamily: COLORS.font,
       }}
     >
       {/* Header */}
       <div
         className={`
-          flex h-[76px] shrink-0 items-center
+          flex h-[68px] shrink-0 items-center
           border-b
           ${collapsed
             ? "justify-center px-2"
             : "justify-between px-4"
           }
         `}
-        style={{ borderColor: COLORS.border }}
+        style={{ borderColor: COLORS.sidebarBorder }}
       >
         {!collapsed && (
           <div className="flex min-w-0 items-center gap-3">
@@ -111,7 +111,7 @@ export default function Sidebar() {
             >
               <LayoutGrid
                 size={21}
-                className="text-[#1E3B2F]"
+                className="text-[#183D32]"
               />
             </div>
 
@@ -122,7 +122,7 @@ export default function Sidebar() {
 
               <p
                 className="text-[11px]"
-                style={{ color: COLORS.muted }}
+                style={{ color: COLORS.sidebarMuted }}
               >
                 Management System
               </p>
@@ -147,7 +147,7 @@ export default function Sidebar() {
             focus-visible:ring-2
             focus-visible:ring-[#C8B48A]
           "
-          style={{ color: COLORS.muted }}
+          style={{ color: COLORS.sidebarMuted }}
         >
           {collapsed ? (
             <PanelLeftOpen size={19} />
@@ -171,7 +171,7 @@ export default function Sidebar() {
                 text-[10px] font-bold uppercase
                 tracking-[0.18em]
               "
-              style={{ color: COLORS.muted }}
+              style={{ color: COLORS.sidebarMuted }}
             >
               Main Menu
             </span>
@@ -211,8 +211,8 @@ export default function Sidebar() {
                   }
                   ${
                     active
-                      ? "bg-[#F5F0E6] text-[#1E3B2F] font-semibold"
-                      : "text-[#CED7C6] hover:bg-white/10 hover:text-white"
+                      ? "bg-[#DDEBE3] text-[#183D32] font-semibold"
+                      : "text-[#CEDBD4] hover:bg-white/10 hover:text-white"
                   }
                 `}
               >
@@ -232,8 +232,8 @@ export default function Sidebar() {
                     shrink-0 transition-colors
                     ${
                       active
-                        ? "text-[#1E3B2F]"
-                        : "text-[#CED7C6] group-hover:text-white"
+                        ? "text-[#183D32]"
+                        : "text-[#CEDBD4] group-hover:text-white"
                     }
                   `}
                 />
@@ -247,7 +247,7 @@ export default function Sidebar() {
                     {active && (
                       <ChevronRight
                         size={15}
-                        className="text-[#1E3B2F]"
+                        className="text-[#183D32]"
                       />
                     )}
                   </>
@@ -259,7 +259,7 @@ export default function Sidebar() {
           {menu.length === 0 && !collapsed && (
             <p
               className="px-3 py-4 text-xs"
-              style={{ color: COLORS.muted }}
+              style={{ color: COLORS.sidebarMuted }}
             >
               No navigation items available.
             </p>
@@ -270,7 +270,7 @@ export default function Sidebar() {
       {/* Sidebar Footer */}
       <div
         className="shrink-0 border-t p-3"
-        style={{ borderColor: COLORS.border }}
+        style={{ borderColor: COLORS.sidebarBorder }}
       >
         {!collapsed && (
           <div
@@ -279,7 +279,7 @@ export default function Sidebar() {
               rounded-xl px-3 py-3
             "
             style={{
-              backgroundColor: COLORS.active,
+              backgroundColor: COLORS.sidebarPanel,
             }}
           >
             <ShieldCheck
@@ -294,7 +294,7 @@ export default function Sidebar() {
 
               <p
                 className="text-[10px]"
-                style={{ color: COLORS.muted }}
+                style={{ color: COLORS.sidebarMuted }}
               >
                 Role-based access enabled
               </p>
@@ -322,8 +322,8 @@ export default function Sidebar() {
             "
             style={{
               borderColor: COLORS.accent,
-              backgroundColor: COLORS.active,
-              color: COLORS.text,
+              backgroundColor: COLORS.sidebarPanel,
+              color: COLORS.sidebarText,
             }}
           >
             {initials}
@@ -337,7 +337,7 @@ export default function Sidebar() {
 
               <p
                 className="truncate text-[11px]"
-                style={{ color: COLORS.muted }}
+                style={{ color: COLORS.sidebarMuted }}
               >
                 {user?.roles?.join(", ") ||
                   "Workspace User"}

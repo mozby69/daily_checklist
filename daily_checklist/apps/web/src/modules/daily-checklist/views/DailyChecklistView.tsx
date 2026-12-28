@@ -21,7 +21,7 @@ function todayInManila(): string {
     return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-const filterClass = "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[#7F8C6A] focus:ring-2 focus:ring-[#F5F0E6]";
+const filterClass = "h-10 rounded-lg border border-[#E2E7E4] bg-white px-3 text-sm text-[#202B26] outline-none focus:border-[#28745C] focus:ring-2 focus:ring-[#DDEBE3]";
 
 export default function DailyChecklistView() {
     const { user } = useAuth();
@@ -86,20 +86,20 @@ export default function DailyChecklistView() {
     if (!user) return null;
 
     return (
-        <section className="space-y-6 text-[#1E3B2F] [font-family:Arial,Helvetica,sans-serif]">
+        <section className="space-y-6 text-[#202B26]">
             <header className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-xl bg-[#F5F0E6] text-[#1E3B2F]"><ClipboardCheck className="size-6" /></div>
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-[#DDEBE3] text-[#183D32]"><ClipboardCheck className="size-6" /></div>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-[#1E3B2F]">Daily Maintenance Checklist</h1>
-                        <p className="mt-1 text-sm text-slate-500">{isAdmin ? "All departments" : user.department ? DEPARTMENT_LABELS[user.department] : "Department not assigned"}</p>
+                        <h1 className="text-2xl font-bold tracking-tight text-[#183D32]">Daily Maintenance Checklist</h1>
+                        <p className="mt-1 text-sm text-[#56675F]">{isAdmin ? "All departments" : user.department ? DEPARTMENT_LABELS[user.department] : "Department not assigned"}</p>
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-3">
                     {isAdmin && <Button variant="outline" size="lg" onClick={() => { setNotice(""); setSettingsOpen(true); }}>
                         <Settings className="size-4" /> Signatory settings
                     </Button>}
-                    <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-[#1E3B2F] text-white hover:bg-[#2F5744]">
+                    <Button size="lg" type="button" disabled={!user.department} onClick={() => openEditor(null)} className="bg-[#28745C] text-white hover:bg-[#205E4B]">
                         <Plus className="size-4" /> Add entry
                     </Button>
                 </div>
@@ -108,33 +108,29 @@ export default function DailyChecklistView() {
             {!user.department && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Your account needs an assigned department before you can add entries. Contact an administrator or use Access Control if you are an admin.</p>}
             {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-200 p-5">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account</span>
-                            <p className="text-sm font-semibold text-[#1E3B2F]">{user.name}</p>
-                        </div>
-                        <span className="text-sm text-slate-500">{pagination?.total ?? 0} {pagination?.total === 1 ? "permit" : "permits"}</span>
+            <div className="overflow-hidden rounded-xl border border-[#E2E7E4] bg-white shadow-[0_2px_8px_#183D3208]">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#E2E7E4] px-5 py-4">
+                    <div className="min-w-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#56675F]">Account</span>
+                        <p className="break-words text-sm font-semibold">{user.name}</p>
                     </div>
-                    <div className="flex flex-wrap items-end gap-3">
-                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                            Date
-                            <input aria-label="Filter by date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setPage(1); }} className={filterClass} />
+                    <label className="grid gap-1 text-xs font-semibold text-[#56675F]">
+                        Date
+                        <input aria-label="Filter by date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setPage(1); }} className={filterClass} />
+                    </label>
+                    {isAdmin && (
+                        <label className="grid gap-1 text-xs font-semibold text-[#56675F]">
+                            Department
+                            <select className={filterClass} value={department ?? ""} onChange={(event) => { const parsed = departmentSchema.safeParse(event.target.value); setDepartment(parsed.success ? parsed.data : undefined); setPage(1); }}>
+                                <option value="">All departments</option>
+                                {DEPARTMENTS.map((item) => <option key={item} value={item}>{DEPARTMENT_LABELS[item]}</option>)}
+                            </select>
                         </label>
-                        {isAdmin && (
-                            <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                                Department
-                                <select className={filterClass} value={department ?? ""} onChange={(event) => { const parsed = departmentSchema.safeParse(event.target.value); setDepartment(parsed.success ? parsed.data : undefined); setPage(1); }}>
-                                    <option value="">All departments</option>
-                                    {DEPARTMENTS.map((item) => <option key={item} value={item}>{DEPARTMENT_LABELS[item]}</option>)}
-                                </select>
-                            </label>
-                        )}
-                    </div>
+                    )}
+                    <span className="ml-auto text-sm text-[#56675F]">{pagination?.total ?? 0} {pagination?.total === 1 ? "permit" : "permits"}</span>
                 </div>
 
-                {list.isPending ? <p role="status" className="p-16 text-center text-sm text-slate-500">Loading entries…</p> : list.isError ? (
+                {list.isPending ? <p role="status" className="p-16 text-center text-sm text-[#56675F]">Loading entries…</p> : list.isError ? (
                     <div role="alert" className="space-y-3 p-10 text-center">
                         <p className="text-sm text-red-700">{getApiErrorMessage(list.error, "Unable to load the checklist.")}</p>
                         <Button variant="outline" onClick={() => void list.refetch()}>Retry</Button>
@@ -143,7 +139,7 @@ export default function DailyChecklistView() {
                     <ChecklistTable rows={rows} userId={user.id} isAdmin={isAdmin} isBusy={saving || remove.isPending} onView={setPreviewId} onEdit={openEditor} onDelete={(entry) => void deleteEntry(entry)} />
                 )}
                 {pagination && (
-                    <div className="flex items-center justify-between gap-3 px-5 py-4 text-sm text-slate-500">
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm text-[#56675F]">
                         <span>Page {pagination.page} of {Math.max(1, pagination.totalPages)}</span>
                         <div className="flex gap-2">
                             <Button variant="outline" aria-label="Previous page" disabled={page <= 1 || list.isFetching} onClick={() => setPage((current) => current - 1)}><ChevronLeft className="size-4" /> Previous</Button>

@@ -16,7 +16,7 @@ export default function ChecklistPreviewModal({ id, userId, isAdmin, onClose }: 
         <Modal isOpen size="xl" title="Checklist preview" onClose={onClose} footer={<>
             <Button variant="outline" onClick={onClose}>Close</Button>
             <Button disabled={!report || query.isError || query.isFetching}
-                className="bg-[#1E3B2F] text-white hover:bg-[#2F5744]"
+                className="bg-[#28745C] text-white hover:bg-[#205E4B]"
                 onClick={() => window.open(`/checklist-report/${id}?print=1`, "_blank", "noopener,noreferrer")}>
                 <Printer className="size-4" /> Print
             </Button>

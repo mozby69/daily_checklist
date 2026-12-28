@@ -6,12 +6,12 @@ import Swal from "sweetalert2";
 import { workspaceTheme } from "../../components/workspace-theme";
 
 const dialog = Swal.mixin({
-    background: workspaceTheme.text,
-    color: workspaceTheme.header,
-    confirmButtonColor: workspaceTheme.header,
-    cancelButtonColor: workspaceTheme.border,
+    background: workspaceTheme.header,
+    color: workspaceTheme.text,
+    confirmButtonColor: workspaceTheme.primary,
+    cancelButtonColor: workspaceTheme.muted,
     backdrop: "rgba(13, 30, 23, 0.50)",
-    customClass: { popup: '[font-family:Segoe_UI,Arial,sans-serif]' },
+    customClass: { popup: '[font-family:Inter,Segoe_UI,system-ui,Arial,sans-serif]' },
 });
 
 const SweetAlert = {
@@ -20,7 +20,7 @@ const SweetAlert = {
             title,
             text,
             icon: "success",
-            iconColor: workspaceTheme.sage,
+            iconColor: workspaceTheme.primary,
             confirmButtonText: "OK",
         });
     },
@@ -30,7 +30,7 @@ const SweetAlert = {
             title,
             text,
             icon: "success",
-            iconColor: workspaceTheme.sage,
+            iconColor: workspaceTheme.primary,
             confirmButtonText: "OK",
         }).then((result) => {
             if (result.isConfirmed && typeof runFuction === "function" || result.isDismissed) {
@@ -45,7 +45,7 @@ const SweetAlert = {
             title,
             text,
             icon: "warning",
-            iconColor: workspaceTheme.sage,
+            iconColor: workspaceTheme.primary,
             showCancelButton: true,
             confirmButtonText: "OK",
         });
@@ -71,7 +71,7 @@ const SweetAlert = {
             title,
             text,
             icon: "warning",
-            iconColor: workspaceTheme.sage,
+            iconColor: workspaceTheme.primary,
             showCancelButton: true,
             confirmButtonText: "Yes",
             cancelButtonText: "No",
@@ -90,7 +90,7 @@ const SweetAlert = {
             title,
             text,
             icon: "warning",
-            iconColor: workspaceTheme.sage,
+            iconColor: workspaceTheme.primary,
             showCancelButton: true,
             confirmButtonText: "Yes",
             cancelButtonText: "No",

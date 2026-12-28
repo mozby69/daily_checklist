@@ -33,11 +33,11 @@ export default function ChecklistReportView({ id, autoPrint }: { id: number; aut
     return (
         <main className={styles.page}>
             <div className={styles.toolbar}>
-                <Button asChild variant="outline" className="h-10 gap-2 bg-white text-slate-800">
+                <Button asChild variant="outline" className="h-10 gap-2 bg-white text-[#202B26]">
                     <Link href={ROUTES.DAILY_CHECKLIST}><ArrowLeft className="size-4" /> Back to checklist</Link>
                 </Button>
-                <h2 className="text-sm font-semibold text-slate-600">Print preview</h2>
-                <Button type="button" disabled={!validId || !report || query.isError || query.isFetching} onClick={() => window.print()} className="h-10 gap-2 bg-[#1E3B2F] px-5 text-white hover:bg-slate-700">
+                <h2 className="text-sm font-semibold text-[#56675F]">Print preview</h2>
+                <Button type="button" disabled={!validId || !report || query.isError || query.isFetching} onClick={() => window.print()} className="h-10 gap-2 bg-[#28745C] px-5 text-white hover:bg-[#205E4B]">
                     <Printer className="size-4" /> Print
                 </Button>
             </div>

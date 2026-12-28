@@ -1,7 +1,7 @@
 .page {
     min-height: 100vh;
-    background: #edf1f5;
-    color: #14243b;
+    background: #F6F7F5;
+    color: #202B26;
     padding: 25px;
 }
 
@@ -21,8 +21,8 @@
     padding: 24px;
     overflow-x: auto;
     background: #fff;
-    border: 1px solid #dbe1e7;
-    box-shadow: 0 4px 24px rgb(28 53 75 / 8%);
+    border: 1px solid #E2E7E4;
+    box-shadow: 0 4px 24px rgb(24 61 50 / 8%);
 }
 
 .message {
@@ -36,7 +36,7 @@
     background: #fff;
     padding: 32px;
     text-align: center;
-    color: #475569;
+    color: #56675F;
 }
 
 @media (max-width: 640px) {

@@ -103,7 +103,7 @@ export default function Header() {
     <>
       <header
         className="
-          relative z-30 flex h-[76px]
+          relative z-30 flex h-[68px]
           shrink-0 items-center
           justify-between border-b
           px-4 sm:px-6
@@ -120,7 +120,7 @@ export default function Header() {
           <div className="flex items-center gap-2">
             <LayoutDashboard
               size={18}
-              style={{ color: COLORS.accent }}
+              style={{ color: COLORS.primary }}
             />
 
             <h1 className="truncate text-sm font-semibold sm:text-base">
@@ -173,11 +173,11 @@ export default function Header() {
             className="
               flex h-9 w-9 items-center
               justify-center rounded-lg
-              text-[#CED7C6] transition-colors
-              hover:bg-white/10 hover:text-white
+              text-[#56675F] transition-colors
+              hover:bg-[#EAF1EC] hover:text-[#183D32]
               focus-visible:outline-none
               focus-visible:ring-2
-              focus-visible:ring-[#C8B48A]
+              focus-visible:ring-[#28745C]
             "
           >
             <Bell size={19} />
@@ -206,11 +206,11 @@ export default function Header() {
                   border-transparent
                   px-2 py-1.5
                   transition-colors
-                  hover:border-[#49634F]
-                  hover:bg-[#354F3F]
+                  hover:border-[#E2E7E4]
+                  hover:bg-[#EAF1EC]
                   focus-visible:outline-none
                   focus-visible:ring-2
-                  focus-visible:ring-[#C8B48A]
+                  focus-visible:ring-[#28745C]
                 "
               >
                 <div
@@ -218,10 +218,10 @@ export default function Header() {
                     flex h-9 w-9 shrink-0
                     items-center justify-center
                     rounded-full border
-                    border-[#C8B48A]/40
-                    bg-[#354F3F]
+                    border-[#DDEBE3]
+                    bg-[#DDEBE3]
                     text-xs font-bold
-                    text-[#F5F0E6]
+                    text-[#183D32]
                   "
                 >
                   {initials}
@@ -232,7 +232,7 @@ export default function Header() {
                     {user.name}
                   </p>
 
-                  <p className="max-w-40 truncate text-[11px] text-[#CED7C6]">
+                  <p className="max-w-40 truncate text-[11px] text-[#56675F]">
                     @{user.username}
                   </p>
                 </div>
@@ -240,7 +240,7 @@ export default function Header() {
                 <ChevronDown
                   size={15}
                   className={`
-                    hidden text-[#CED7C6]
+                    hidden text-[#56675F]
                     transition-transform md:block
                     ${profileOpen ? "rotate-180" : ""}
                   `}
@@ -256,17 +256,17 @@ export default function Header() {
                     absolute right-0 top-full z-50
                     mt-2 w-64 overflow-hidden
                     rounded-xl border
-                    border-[#49634F]
-                    bg-[#1E3B2F]
-                    shadow-2xl shadow-black/30
+                    border-[#E2E7E4]
+                    bg-white
+                    shadow-lg shadow-black/10
                   "
                 >
-                  <div className="border-b border-[#49634F] px-4 py-3">
-                    <p className="truncate text-sm font-semibold text-white">
+                  <div className="border-b border-[#E2E7E4] px-4 py-3">
+                    <p className="truncate text-sm font-semibold text-[#202B26]">
                       {user.name}
                     </p>
 
-                    <p className="truncate text-xs text-[#CED7C6]">
+                    <p className="truncate text-xs text-[#56675F]">
                       @{user.username}
                     </p>
                   </div>
@@ -276,12 +276,12 @@ export default function Header() {
                       className="
                         flex items-center gap-3
                         rounded-lg px-3 py-2.5
-                        text-xs text-[#CED7C6]
+                        text-xs text-[#56675F]
                       "
                     >
                       <ShieldCheck
                         size={16}
-                        className="text-[#C8B48A]"
+                        className="text-[#28745C]"
                       />
 
                       <span>Authenticated session</span>
@@ -298,8 +298,8 @@ export default function Header() {
                         flex w-full items-center gap-3
                         rounded-lg px-3 py-2.5
                         text-left text-sm font-medium
-                        text-[#F5F0E6] transition-colors
-                        hover:bg-[#354F3F] focus-visible:ring-2 focus-visible:ring-[#C8B48A]
+                        text-[#183D32] transition-colors
+                        hover:bg-[#EAF1EC] focus-visible:ring-2 focus-visible:ring-[#28745C]
                       "
                     >
                       <LogOut size={16} />
@@ -324,14 +324,14 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setLogoutOpen(false)}
-                className="rounded-lg border border-[#7F8C6A] bg-white px-4 py-2 text-sm font-semibold text-[#1E3B2F] hover:bg-[#F5F0E6]"
+                className="rounded-lg border border-[#B7C7BF] bg-white px-4 py-2 text-sm font-semibold text-[#183D32] hover:bg-[#EAF1EC]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 rounded-lg bg-[#1E3B2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#354F3F]"
+                className="flex items-center gap-2 rounded-lg bg-[#28745C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#205E4B]"
               >
                 <LogOut size={16} />
                 Sign out
