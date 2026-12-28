@@ -22,7 +22,7 @@ app.use(helmet());
 app.use(cors(corsOptions));
 app.use(cookieParser());
 app.use(requestLogger);
-app.use("/api/daily-checklist/batch", express.json({ limit: "2mb" }));
+app.use("/api/daily-checklist", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -63,7 +63,7 @@ function TaskFields({ index, onRemove }: { index: number; onRemove?: () => void 
                             <textarea rows={2} className={controlClass} maxLength={2000} {...register(`${prefix}.notes`)} />
                             <FieldError message={errors?.notes?.message} />
                         </label>
-                        {!field.original && rows.fields.length > 1 &&
+                        {rows.fields.length > 1 &&
                             <Button type="button" variant="ghost" size="icon" className="text-red-700 lg:mt-7"
                                 aria-label={`Remove remark ${rowIndex + 1}`} title="Remove remark" onClick={() => rows.remove(rowIndex)}><X /></Button>}
                     </div>
@@ -80,16 +80,17 @@ function TaskFields({ index, onRemove }: { index: number; onRemove?: () => void 
 type Props = {
     initialValues?: ChecklistBatch;
     date: string;
+    defaultName: string;
     onSubmit: (data: ChecklistBatch) => Promise<void>;
     onCancel: () => void;
     isSubmitting: boolean;
     error: string | null;
 };
 
-export default function ChecklistForm({ initialValues, date, onSubmit, onCancel, isSubmitting, error }: Props) {
+export default function ChecklistForm({ initialValues, date, defaultName, onSubmit, onCancel, isSubmitting, error }: Props) {
     const form = useForm<ChecklistBatch>({
         resolver: zodResolver(checklistBatchSchema),
-        defaultValues: initialValues ?? { employeeName: "", date, tasks: [newTask()] },
+        defaultValues: initialValues ?? { employeeName: defaultName, date, tasks: [newTask()] },
     });
     const { register, control, handleSubmit, formState: { errors } } = form;
     const tasks = useFieldArray({ control, name: "tasks" });
@@ -111,7 +112,7 @@ export default function ChecklistForm({ initialValues, date, onSubmit, onCancel,
                     </div>
                     {tasks.fields.map((task, index) => (
                         <TaskFields key={task.id} index={index}
-                            onRemove={tasks.fields.length > 1 && !(initialValues && index === 0) ? () => tasks.remove(index) : undefined} />
+                            onRemove={tasks.fields.length > 1 ? () => tasks.remove(index) : undefined} />
                     ))}
                     <div className="sticky -bottom-6 -mx-1 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white px-1 py-4">
                         {error && <p role="alert" className="w-full text-sm text-red-700">{error}</p>}

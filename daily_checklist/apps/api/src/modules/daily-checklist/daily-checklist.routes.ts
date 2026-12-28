@@ -4,7 +4,6 @@ import { authorize } from "@/middleware/authorize.middleware";
 import {
     getSettingsController,
     saveSettingsController,
-    saveBatchController,
     listChecklistController,
     getChecklistReportController,
     createChecklistController,
@@ -23,7 +22,6 @@ router.get("/", listChecklistController);
 router.get("/settings", getSettingsController);
 router.put("/settings", saveSettingsController);
 router.get("/:id/report", getChecklistReportController);
-router.post("/batch", saveBatchController);
 router.post("/", createChecklistController);
 router.put("/:id", updateChecklistController);
 router.delete("/:id", deleteChecklistController);

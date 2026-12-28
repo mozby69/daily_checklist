@@ -6,7 +6,6 @@ import { sendSuccess } from "@/lib/http/response";
 import * as service from "./daily-checklist.service";
 import {
     settingsRequestSchema,
-    saveBatchRequestSchema,
     listChecklistRequestSchema,
     getChecklistReportRequestSchema,
     createChecklistRequestSchema,
@@ -65,9 +64,4 @@ export async function deleteChecklistController(req: Request, res: Response) {
     const { params } = parse(deleteChecklistRequestSchema, { params: req.params });
     await service.deleteChecklist(actor(req), params.id);
     return sendSuccess(res, null, { message: "Checklist entry deleted" });
-}
-
-export async function saveBatchController(req: Request, res: Response) {
-    const { body } = parse(saveBatchRequestSchema, { body: req.body });
-    return sendSuccess(res, await service.saveBatch(actor(req), body));
 }

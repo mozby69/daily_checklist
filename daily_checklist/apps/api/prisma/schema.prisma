@@ -100,24 +100,14 @@ enum Department {
   PSPMI
 }
 
-enum ChecklistStatus {
-  IN_DEVELOPMENT
-  COMPLETED
-  FOR_REVIEW
-  PENDING
-}
-
 model DailyChecklist {
   id         Int             @id @default(autoincrement())
   userId     Int             @map("user_id")
   department Department
   date       DateTime        @db.Date
   employeeName String        @map("employee_name") @db.VarChar(150)
-  taskName   String          @map("task_name") @db.VarChar(250)
-  answer     Boolean?
-  remarks    String          @db.Text
-  status     ChecklistStatus
-  notes      String          @db.Text
+  tasks      Json            @db.JsonB
+  version    Int             @default(1)
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @updatedAt @map("updated_at")
 

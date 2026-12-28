@@ -76,39 +76,30 @@ export const dailyChecklistQuerySchema = z.strictObject({
 
 export type DailyChecklistQuery = z.infer<typeof dailyChecklistQuerySchema>;
 
-// Existing remarks retain their row identity. New remarks omit the reference.
 const remarkSchema = dailyChecklistInputSchema.pick({
     answer: true, remarks: true, status: true, notes: true,
-}).extend({
-    original: z.strictObject({
-        id: z.number().int().positive().max(2147483647),
-        updatedAt: z.iso.datetime(),
-    }).optional(),
+});
+
+export const checklistTasksSchema = z.array(z.strictObject({
+    taskName: dailyChecklistInputSchema.shape.taskName,
+    rows: z.array(remarkSchema).min(1),
+})).min(1).superRefine((tasks, ctx) => {
+    const names = new Set<string>();
+    tasks.forEach(({ taskName }, index) => {
+        if (names.has(taskName)) {
+            ctx.addIssue({ code: "custom", path: [index, "taskName"], message: "Use Add remark under the existing task." });
+        }
+        names.add(taskName);
+    });
 });
 
 export const checklistBatchSchema = dailyChecklistInputSchema.pick({
     employeeName: true, date: true,
-}).extend({
-    tasks: z.array(z.strictObject({
-        taskName: dailyChecklistInputSchema.shape.taskName,
-        rows: z.array(remarkSchema).min(1),
-    })).min(1),
-}).superRefine(({ tasks }, ctx) => {
-    const names = new Set<string>();
-    const ids = new Set<number>();
-    tasks.forEach(({ taskName, rows }, index) => {
-        if (names.has(taskName)) {
-            ctx.addIssue({ code: "custom", path: ["tasks", index, "taskName"], message: "Use Add remark under the existing task." });
-        }
-        names.add(taskName);
-        for (const { original } of rows) {
-            if (!original) continue;
-            if (index !== 0 || ids.has(original.id)) {
-                ctx.addIssue({ code: "custom", path: ["tasks", index, "rows"], message: "Invalid existing remark." });
-            }
-            ids.add(original.id);
-        }
-    });
+}).extend({ tasks: checklistTasksSchema });
+
+export const checklistUpdateSchema = checklistBatchSchema.extend({
+    version: z.number().int().positive(),
 });
 
 export type ChecklistBatch = z.infer<typeof checklistBatchSchema>;
+export type ChecklistUpdate = z.infer<typeof checklistUpdateSchema>;

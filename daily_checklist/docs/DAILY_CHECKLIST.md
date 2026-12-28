@@ -28,14 +28,12 @@ Existing users are not assigned a made-up department during migration. In **Mana
 
 ## Checklist behavior
 
-- USER: list, create, edit, and delete only their own checklist rows; date filtering is available.
-- ADMIN: view every user's rows, filter by department and date, and sort by department/date. An admin can also manage their own entries, but other users' entries are view-only.
-- Select **View** for an in-page preview. **Print** opens a new tab and starts the browser print dialog using an A4 landscape layout. The report contains all matching entries, even those beyond the current list page.
-- On shared accounts, enter the same full name consistently. Reports group by account, exact employee name (after whitespace normalization), department and date. Names do not control access. Everyone using the same login can read and change that account's entries and settings. Use separate logins for individual privacy.
-- **Settings** controls the Checked By and Approved By names and positions on the account. These labels appear on all reports, including reprints of previous dates. They are not approval records.
-- When upgrading, run the migrations and regenerate Prisma before starting the new API. Existing entries inherit their account's name. Edit those names if needed. Signatories start blank.
-- Each record represents one checklist row. The UI visually groups consecutive rows with the same date, employee name, account, department and task name. In **Add entry**, enter the employee and date once. Use **Add remark** for another row under a task, or **Add task** for a different task. Every remark has its own answer, status and notes.
-- **Edit** loads all remarks for the selected task across pages. Changes to the employee, date or task name apply to the entire task. Additional tasks and remarks are saved together. Remove unsaved rows in the form or delete a saved row from the checklist. If a colleague changes the task before you save, reopen Edit to see the latest rows.
+- **Add entry** creates one permit with one ID. The employee name defaults to the signed-in user's display name and can be edited without changing that account. Two permits can share a name and date.
+- **Edit** opens the entire permit. Add or remove tasks and remarks, change the name or date, and save to update the same ID. **Delete** removes the entire permit after confirmation.
+- **View** previews the selected permit. **Print** opens a new tab for its A4 landscape report. The list summarizes the statuses of its remarks.
+- USER accounts can access only their own permits. ADMIN accounts can filter all departments by date and department and can edit only their own permits. Everyone sharing a login can access its permits. Employee names do not control access.
+- **Settings** sets Checked By and Approved By names and positions for all reports on that account, including reprints.
+- Upgrade: stop the old API and web app and back up PostgreSQL before running the migration in Setup. Old rows had no permit ID. The migration combines each previous report (same account, employee name, department, date) under its lowest row ID and keeps all remarks. Previously separate submissions with those same fields cannot be distinguished. Reopen reports from the list because old bookmarks for other rows may no longer resolve. Deploy web and API together.
 - Fields: Employee name, Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are Pending (default), In Development, Completed and For Review.
 - Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Clear the date field to see the full history. The list sorts automatically by date (and department for ADMIN).
 - Department is captured from the authenticated user when a row is created. Reassigning an employee does not rewrite historical checklist records.
@@ -49,23 +47,24 @@ All routes require cookie authentication and an ADMIN or USER role.
 |---|---|---|
 | GET | /api/daily-checklist | List scoped rows; optional `date`, `department` (ADMIN only), `sort`, `page`, `limit` |
 | GET / PUT | /api/daily-checklist/settings | Read or replace the signed-in account's checkedBy, checkedByPosition, approvedBy and approvedByPosition strings (up to 150 characters each) |
-| GET | /api/daily-checklist/:id/report | Full printable report for the selected record’s employee, date and department; USER is scoped to their own records |
-| POST | /api/daily-checklist/batch | Save employeeName, date and tasks together. Each task has a taskName and rows. Each row carries remarks, answer, status, notes and (when editing) original { id, updatedAt }. |
-| POST | /api/daily-checklist | Add an entry for the authenticated user |
-| PUT | /api/daily-checklist/:id | Replace an owned entry's editable fields |
-| DELETE | /api/daily-checklist/:id | Delete an owned entry |
+| GET | /api/daily-checklist/:id/report | One permit with account signatories |
+| POST | /api/daily-checklist | Create one permit |
+| PUT | /api/daily-checklist/:id | Update an owned permit with the current version. Stale versions return 409. |
+| DELETE | /api/daily-checklist/:id | Delete an owned permit and its contents |
 
-Single-row create and update bodies use the shared Zod schema:
+The old batch endpoint is retired. Example create body (for PUT also include the last returned integer `version`):
 
 ```json
 {
   "employeeName": "Alex Reyes",
   "date": "2026-12-22",
-  "taskName": "PROJECT SSP — System Architecture",
-  "answer": true,
-  "remarks": "Design the SSP program architecture.",
-  "status": "IN_DEVELOPMENT",
-  "notes": ""
+  "tasks": [{
+    "taskName": "Project SSP",
+    "rows": [
+      {"answer": true, "remarks": "Design architecture", "status": "COMPLETED", "notes": ""},
+      {"answer": null, "remarks": "Review sync", "status": "PENDING", "notes": ""}
+    ]
+  }]
 }
 ```
 

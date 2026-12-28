@@ -12,7 +12,7 @@ import ChecklistPreviewModal from "../components/ChecklistPreviewModal";
 import ChecklistSettingsModal from "../components/ChecklistSettingsModal";
 import ChecklistForm from "../components/ChecklistForm";
 import ChecklistTable from "../components/ChecklistTable";
-import { useSaveChecklistBatch, useDailyChecklists, useDeleteChecklist, useTaskForEditing } from "../hooks/useDailyChecklist";
+import { useCreateChecklist, useDailyChecklists, useDeleteChecklist, useUpdateChecklist } from "../hooks/useDailyChecklist";
 
 function todayInManila(): string {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -38,10 +38,10 @@ export default function DailyChecklistView() {
 
     const filters: DailyChecklistQuery = { date: date || undefined, department: isAdmin ? department : undefined, sort: isAdmin ? "department_asc" : "date_desc", page, limit: 25 };
     const list = useDailyChecklists(user?.id ?? 0, isAdmin, filters);
-    const batch = useSaveChecklistBatch();
-    const editing = useTaskForEditing(user?.id ?? 0, editor?.entry?.id);
+    const create = useCreateChecklist();
+    const update = useUpdateChecklist();
     const remove = useDeleteChecklist();
-    const saving = batch.isPending;
+    const saving = create.isPending || update.isPending;
     const rows = list.data?.data ?? [];
     const pagination = list.data?.pagination;
 
@@ -54,7 +54,13 @@ export default function DailyChecklistView() {
     async function saveEntry(data: ChecklistBatch) {
         setFormError(null);
         try {
-            await batch.mutateAsync(data);
+            if (!editor) return;
+            if (editor.entry) {
+                const { id, version } = editor.entry;
+                await update.mutateAsync({ id, data: { ...data, version } });
+            } else {
+                await create.mutateAsync(data);
+            }
             setEditor(null);
             setNotice(editor?.entry ? "Checklist updated." : "Checklist saved.");
             // Make the saved date visible even if the form date was changed.
@@ -62,12 +68,13 @@ export default function DailyChecklistView() {
             setPage(1);
             if (!editor?.entry && isAdmin) setDepartment(undefined);
         } catch (error) {
+            if (editor?.entry) void list.refetch();
             setFormError(getApiErrorMessage(error, "Unable to save the checklist entry."));
         }
     }
 
     async function deleteEntry(entry: DailyChecklist) {
-        if (!(await SweetAlert.confirmationAlert2("Delete this entry?", entry.taskName))) return;
+        if (!(await SweetAlert.confirmationAlert2("Delete this entire permit?", `This removes all tasks and remarks for ${entry.employeeName} on ${entry.date}.`))) return;
         try {
             await remove.mutateAsync(entry.id);
             setNotice("Checklist entry deleted.");
@@ -109,7 +116,7 @@ export default function DailyChecklistView() {
                             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account</span>
                             <p className="text-sm font-semibold text-[#14243B]">{user.name}</p>
                         </div>
-                        <span className="text-sm text-slate-500">{pagination?.total ?? 0} entries</span>
+                        <span className="text-sm text-slate-500">{pagination?.total ?? 0} {pagination?.total === 1 ? "permit" : "permits"}</span>
                     </div>
                     <div className="flex flex-wrap items-end gap-3">
                         <label className="grid gap-1 text-xs font-semibold text-slate-600">
@@ -151,16 +158,12 @@ export default function DailyChecklistView() {
             {settingsOpen && <ChecklistSettingsModal userId={user.id} onClose={() => setSettingsOpen(false)}
                 onSaved={() => { setSettingsOpen(false); setNotice("Checklist settings saved."); }} />}
             {editor && <Modal isOpen onClose={() => { if (!saving) setEditor(null); }} title={editor.entry ? "Edit checklist entry" : "Add checklist entry"} size="xl">
-                {editor.entry && editing.isError ? (
-                    <div role="alert">
-                        <p>{getApiErrorMessage(editing.error, "Unable to load the task.")}</p>
-                        <Button variant="outline" onClick={() => void editing.refetch()}>Retry</Button>
-                    </div>
-                ) : editor.entry && !editing.data ? <p role="status">Loading task and remarks…</p> : (
-                    <ChecklistForm key={editor.entry?.id ?? "new"} initialValues={editor.entry ? editing.data : undefined}
-                        date={date || todayInManila()} onSubmit={saveEntry} onCancel={() => setEditor(null)}
-                        isSubmitting={saving} error={formError} />
-                )}
+                <ChecklistForm key={editor.entry?.id ?? "new"} defaultName={user.name}
+                    initialValues={editor.entry ? {
+                        employeeName: editor.entry.employeeName, date: editor.entry.date, tasks: editor.entry.tasks,
+                    } : undefined}
+                    date={date || todayInManila()} onSubmit={saveEntry} onCancel={() => setEditor(null)}
+                    isSubmitting={saving} error={formError} />
             </Modal>}
         </section>
     );

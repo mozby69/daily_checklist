@@ -1,7 +1,7 @@
 import { AppError } from "@/errors/app-error";
 import { ErrorCodes } from "@/errors/error-codes";
 import type { AuthUser } from "@/modules/auth/auth.types";
-import type { ChecklistBatch, ChecklistSettings, DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
+import type { ChecklistBatch, ChecklistSettings, ChecklistUpdate, DailyChecklistQuery } from "@repo/shared";
 import * as repository from "./daily-checklist.repository";
 
 function isAdmin(actor: AuthUser) {
@@ -38,7 +38,7 @@ export async function getChecklistReport(actor: AuthUser, id: number) {
     return report;
 }
 
-export function createChecklist(actor: AuthUser, input: DailyChecklistInput) {
+export function createChecklist(actor: AuthUser, input: ChecklistBatch) {
     isAdmin(actor);
     if (!actor.department) {
         throw new AppError("Assign a department to your account before adding a checklist entry.", 403, ErrorCodes.FORBIDDEN);
@@ -46,7 +46,7 @@ export function createChecklist(actor: AuthUser, input: DailyChecklistInput) {
     return repository.createChecklist(actor.id, actor.department, input);
 }
 
-export async function updateChecklist(actor: AuthUser, id: number, input: DailyChecklistInput) {
+export async function updateChecklist(actor: AuthUser, id: number, input: ChecklistUpdate) {
     isAdmin(actor);
     const updated = await repository.updateOwnedChecklist(id, actor.id, input);
     if (!updated) {
@@ -60,13 +60,4 @@ export async function deleteChecklist(actor: AuthUser, id: number) {
     if (!(await repository.deleteOwnedChecklist(id, actor.id))) {
         throw new AppError("Checklist entry not found", 404, ErrorCodes.NOT_FOUND);
     }
-}
-
-export function saveBatch(actor: AuthUser, input: ChecklistBatch) {
-    isAdmin(actor);
-    const adding = input.tasks.some(task => task.rows.some(row => !row.original));
-    if (adding && !actor.department) {
-        throw new AppError("Assign a department before adding tasks or remarks.", 403, ErrorCodes.FORBIDDEN);
-    }
-    return repository.saveBatch(actor.id, actor.department, input);
 }

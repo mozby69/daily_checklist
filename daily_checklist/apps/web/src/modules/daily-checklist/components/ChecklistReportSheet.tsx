@@ -1,4 +1,4 @@
-import { CHECKLIST_STATUS_LABELS, DEPARTMENT_LABELS, type DailyChecklist, type DailyChecklistReport, type ChecklistStatus } from "@repo/shared";
+import { CHECKLIST_STATUS_LABELS, DEPARTMENT_LABELS, type DailyChecklistReport, type ChecklistStatus } from "@repo/shared";
 import styles from "./ChecklistReportSheet.module.css";
 
 const statusClasses: Record<ChecklistStatus, string> = {
@@ -13,20 +13,10 @@ function formatReportDate(date: string) {
     return `${month}/${day}/${year}`;
 }
 
-// The API sorts by task name and ID, so each task is a contiguous section.
-function groupTasks(entries: DailyChecklist[]) {
-    const groups: { name: string; entries: DailyChecklist[] }[] = [];
-    for (const entry of entries) {
-        const last = groups[groups.length - 1];
-        if (last && last.name === entry.taskName) last.entries.push(entry);
-        else groups.push({ name: entry.taskName, entries: [entry] });
-    }
-    return groups;
-}
-
 export default function ChecklistReportSheet({ report }: { report: DailyChecklistReport }) {
     const departmentName = report.department === "MIS" ? "M.I.S." : DEPARTMENT_LABELS[report.department];
-    const taskGroups = groupTasks(report.entries);
+    const taskGroups = report.tasks;
+    const totalRows = taskGroups.reduce((count, task) => count + task.rows.length, 0);
 
     return (
         <article className={styles.sheet} aria-label="Printable daily maintenance checklist">
@@ -60,13 +50,13 @@ export default function ChecklistReportSheet({ report }: { report: DailyChecklis
                     {taskGroups.length === 0 && (
                         <tr><td colSpan={7} className={styles.empty}>No entries for this checklist.</td></tr>
                     )}
-                    {taskGroups.map((group, groupIndex) => group.entries.map((entry, rowIndex) => (
-                        <tr key={entry.id}>
+                    {taskGroups.map((group, groupIndex) => group.rows.map((entry, rowIndex) => (
+                        <tr key={`${groupIndex}-${rowIndex}`}>
                             {groupIndex === 0 && rowIndex === 0 && (
-                                <td rowSpan={report.entries.length} className={styles.dateCell}>{formatReportDate(report.date)}</td>
+                                <td rowSpan={totalRows} className={styles.dateCell}>{formatReportDate(report.date)}</td>
                             )}
                             {rowIndex === 0 && (
-                                <td rowSpan={group.entries.length} className={styles.taskCell}>{group.name}</td>
+                                <td rowSpan={group.rows.length} className={styles.taskCell}>{group.taskName}</td>
                             )}
                             <td className={styles.answerCell}>{entry.answer === true && <span aria-label="Yes">✓</span>}</td>
                             <td className={styles.answerCell}>{entry.answer === false && <span aria-label="No">✓</span>}</td>
