@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Check, Eye, Pencil, Trash2 } from "lucide-react";
 import { CHECKLIST_STATUS_LABELS, DEPARTMENT_LABELS, type ChecklistStatus, type DailyChecklist } from "@repo/shared";
 import { Button } from "@/components/ui/button";
 
@@ -68,12 +69,17 @@ export default function ChecklistTable({ rows, userId, isAdmin, isBusy, onEdit, 
                             </td>
                             <td className={`${cellClass} min-w-36 whitespace-pre-wrap text-slate-600 break-words`}>{row.notes || "—"}</td>
                             <td className="border-b border-slate-200 px-3 py-2 align-top">
-                                {row.userId === userId ? (
-                                    <div className="flex gap-1">
+                                <div className="flex items-center gap-1">
+                                    <Button asChild variant="outline" size="sm" className="h-8 gap-1.5 text-sky-700">
+                                        <Link href={`/checklist-report/${row.id}`} title="View printable daily checklist (opens in a new tab)" target="_blank" rel="noopener noreferrer">
+                                            <Eye className="size-4" /> View
+                                        </Link>
+                                    </Button>
+                                    {row.userId === userId && <>
                                         <Button variant="ghost" size="icon" aria-label={`Edit ${row.taskName}`} title="Edit entry" disabled={isBusy} onClick={() => onEdit(row)}><Pencil className="size-4 text-sky-700" /></Button>
                                         <Button variant="ghost" size="icon" aria-label={`Delete ${row.taskName}`} title="Delete entry" disabled={isBusy} onClick={() => onDelete(row)}><Trash2 className="size-4 text-red-600" /></Button>
-                                    </div>
-                                ) : <span className="text-xs text-slate-400">View only</span>}
+                                    </>}
+                                </div>
                             </td>
                         </tr>
                     ))}

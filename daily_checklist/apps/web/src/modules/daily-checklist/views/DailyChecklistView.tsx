@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, ClipboardCheck, Plus, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
-import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, dailyChecklistQuerySchema, type DailyChecklist, type DailyChecklistInput, type DailyChecklistQuery, type Department } from "@repo/shared";
+import { ClipboardCheck, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { DEPARTMENTS, DEPARTMENT_LABELS, departmentSchema, type DailyChecklist, type DailyChecklistInput, type DailyChecklistQuery, type Department } from "@repo/shared";
 import { useAuth } from "@/modules/authentication/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/common/ModalHeader";
@@ -33,17 +33,16 @@ function getInitialValues(entry: DailyChecklist | null, date: string): DailyChec
 }
 
 export default function DailyChecklistView() {
-    const { user, refreshUser } = useAuth();
+    const { user } = useAuth();
     const isAdmin = user?.roles.includes("ADMIN") ?? false;
     const [date, setDate] = useState(todayInManila);
     const [department, setDepartment] = useState<Department | undefined>();
-    const [sort, setSort] = useState<NonNullable<DailyChecklistQuery["sort"]>>(isAdmin ? "department_asc" : "date_desc");
     const [page, setPage] = useState(1);
     const [editor, setEditor] = useState<{ entry: DailyChecklist | null } | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
     const [notice, setNotice] = useState("");
 
-    const filters: DailyChecklistQuery = { date: date || undefined, department: isAdmin ? department : undefined, sort, page, limit: 25 };
+    const filters: DailyChecklistQuery = { date: date || undefined, department: isAdmin ? department : undefined, sort: isAdmin ? "department_asc" : "date_desc", page, limit: 25 };
     const list = useDailyChecklists(user?.id ?? 0, isAdmin, filters);
     const create = useCreateChecklist();
     const update = useUpdateChecklist();
@@ -122,10 +121,6 @@ export default function DailyChecklistView() {
                             Date
                             <input aria-label="Filter by date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setPage(1); }} className={filterClass} />
                         </label>
-                        <Button variant="outline" type="button" onClick={() => { setDate(todayInManila()); setPage(1); }} className="h-10">
-                            <CalendarDays className="size-4" /> Today
-                        </Button>
-                        <Button variant="outline" type="button" onClick={() => { setDate(""); setPage(1); }} className="h-10">All dates</Button>
                         {isAdmin && (
                             <label className="grid gap-1 text-xs font-semibold text-slate-600">
                                 Department
@@ -135,20 +130,6 @@ export default function DailyChecklistView() {
                                 </select>
                             </label>
                         )}
-                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                            Sort
-                            <select className={filterClass} value={sort} onChange={(event) => {
-                                const parsed = dailyChecklistQuerySchema.safeParse({ sort: event.target.value });
-                                if (parsed.success && parsed.data.sort) { setSort(parsed.data.sort); setPage(1); }
-                            }}>
-                                <option value="date_desc">Date: newest first</option>
-                                <option value="date_asc">Date: oldest first</option>
-                                {isAdmin && <><option value="department_asc">Department A–Z</option><option value="department_desc">Department Z–A</option></>}
-                            </select>
-                        </label>
-                        <Button variant="outline" type="button" className="ml-auto h-10" disabled={list.isFetching} onClick={() => { void refreshUser(); void list.refetch(); }}>
-                            <RefreshCw className={`size-4 ${list.isFetching ? "animate-spin" : ""}`} /> Refresh
-                        </Button>
                     </div>
                 </div>
 

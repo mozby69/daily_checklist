@@ -7,6 +7,7 @@ import * as service from "./daily-checklist.service";
 
 vi.mock("./daily-checklist.repository", () => ({
     findChecklists: vi.fn(),
+    findChecklistReport: vi.fn(),
     createChecklist: vi.fn(),
     updateOwnedChecklist: vi.fn(),
     deleteOwnedChecklist: vi.fn(),
@@ -42,6 +43,31 @@ describe("checklist access policy", () => {
     it("rejects actors without ADMIN or USER role", () => {
         expect(() => service.getChecklists({ ...user, roles: [] }, {})).toThrow("Forbidden");
         expect(repository.findChecklists).not.toHaveBeenCalled();
+    });
+
+    it("scopes printable reports by the authenticated USER", async () => {
+        const report = { userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
+        vi.mocked(repository.findChecklistReport).mockResolvedValue(report);
+        await expect(service.getChecklistReport(user, entry.id)).resolves.toEqual(report);
+        expect(repository.findChecklistReport).toHaveBeenCalledWith(entry.id, user.id);
+    });
+
+    it("allows administrators to view another employee's printable report", async () => {
+        const report = { userId: user.id, ownerName: user.name, department: entry.department, date: entry.date, entries: [entry] };
+        vi.mocked(repository.findChecklistReport).mockResolvedValue(report);
+        await expect(service.getChecklistReport(admin, entry.id)).resolves.toEqual(report);
+        expect(repository.findChecklistReport).toHaveBeenCalledWith(entry.id, undefined);
+    });
+
+    it("returns 404 for missing or non-owned reports without exposing their contents", async () => {
+        vi.mocked(repository.findChecklistReport).mockResolvedValue(null);
+        await expect(service.getChecklistReport(user, 99)).rejects.toMatchObject({ statusCode: 404 });
+        expect(repository.findChecklistReport).toHaveBeenCalledWith(99, user.id);
+    });
+
+    it("rejects printable report requests from roles other than USER or ADMIN", async () => {
+        await expect(service.getChecklistReport({ ...user, roles: [] }, 1)).rejects.toMatchObject({ statusCode: 403 });
+        expect(repository.findChecklistReport).not.toHaveBeenCalled();
     });
 
     it("derives owner and department from the authenticated account", async () => {

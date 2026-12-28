@@ -8,3 +8,8 @@ export type DailyChecklist = DailyChecklistInput & {
     createdAt: string;
     updatedAt: string;
 };
+
+// A complete, unpaginated printable report for one employee, date and department.
+export type DailyChecklistReport = Pick<DailyChecklist, "userId" | "ownerName" | "department" | "date"> & {
+    entries: DailyChecklist[];
+};

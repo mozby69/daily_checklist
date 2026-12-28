@@ -6,6 +6,7 @@ import { sendSuccess } from "@/lib/http/response";
 import * as service from "./daily-checklist.service";
 import {
     listChecklistRequestSchema,
+    getChecklistReportRequestSchema,
     createChecklistRequestSchema,
     updateChecklistRequestSchema,
     deleteChecklistRequestSchema,
@@ -30,6 +31,11 @@ export async function listChecklistController(req: Request, res: Response) {
     const { query } = parse(listChecklistRequestSchema, { query: req.query });
     const result = await service.getChecklists(actor(req), query);
     return sendSuccess(res, result.data, { pagination: result.pagination });
+}
+
+export async function getChecklistReportController(req: Request, res: Response) {
+    const { params } = parse(getChecklistReportRequestSchema, { params: req.params });
+    return sendSuccess(res, await service.getChecklistReport(actor(req), params.id));
 }
 
 export async function createChecklistController(req: Request, res: Response) {

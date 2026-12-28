@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/database/prisma";
 import { Prisma } from "../../../generated/prisma/client";
-import type { DailyChecklist, DailyChecklistInput, DailyChecklistQuery, Department } from "@repo/shared";
+import type { DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport, Department } from "@repo/shared";
 
 const includeOwner = {
     user: { select: { name: true } },
@@ -61,6 +61,31 @@ export async function findChecklists(query: DailyChecklistQuery, ownerId?: numbe
         data: rows.map(mapChecklist),
         pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
+}
+
+// Scope the anchor by authenticated ownership before using its date/department.
+export async function findChecklistReport(id: number, ownerId?: number): Promise<DailyChecklistReport | null> {
+    return prisma.$transaction(async (tx) => {
+        const anchor = await tx.dailyChecklist.findFirst({
+            where: { id, ...(ownerId !== undefined && { userId: ownerId }) },
+            select: { userId: true, department: true, date: true, user: { select: { name: true } } },
+        });
+        if (!anchor) return null;
+
+        const rows = await tx.dailyChecklist.findMany({
+            where: { userId: anchor.userId, department: anchor.department, date: anchor.date },
+            include: includeOwner,
+            orderBy: [{ taskName: "asc" }, { id: "asc" }],
+        });
+
+        return {
+            userId: anchor.userId,
+            ownerName: anchor.user.name,
+            department: anchor.department,
+            date: anchor.date.toISOString().slice(0, 10),
+            entries: rows.map(mapChecklist),
+        };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }
 
 export async function createChecklist(userId: number, department: Department, input: DailyChecklistInput) {

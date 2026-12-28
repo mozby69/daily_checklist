@@ -5,7 +5,7 @@ This feature extends the existing pnpm/Turborepo monorepo. The UI is available a
 ## Setup
 
 1. Install the existing workspace dependencies with `pnpm install --frozen-lockfile`.
-2. Copy `apps/api/.env.example` to `apps/api/.env` and configure your own PostgreSQL URL, JWT secret and frontend origins. The template's web dev server uses port 3300, so set `FRONTEND_URL=http://localhost:3300` and `FRONTEND_LAN_URL=http://localhost:3300` for a local test. Keep the production secret and origins appropriate to your deployment.
+2. Copy `apps/api/.env.example` to `apps/api/.env` and configure your own PostgreSQL URL, JWT secret and frontend origins. The template's web dev server uses port 3000, so set `FRONTEND_URL=http://localhost:3000` and `FRONTEND_LAN_URL=http://localhost:3000` for a local test. Keep the production secret and origins appropriate to your deployment.
 3. Copy `apps/web/.env.example` to `apps/web/.env` and set `NEXT_PUBLIC_BACKEND_LAN_URL=http://localhost:5000` (and `NEXT_PUBLIC_BACKEND_APP_URL=http://localhost:5000` if used).
 4. Apply the included migration and generate the client (backup an existing database first):
 
@@ -30,9 +30,10 @@ Existing users are not assigned a made-up department during migration. In **Mana
 
 - USER: list, create, edit, and delete only their own checklist rows; date filtering is available.
 - ADMIN: view every user's rows, filter by department and date, and sort by department/date. An admin can also manage their own entries, but other users' entries are view-only.
+- Select **View** on a row to open the full employee/department/date checklist in a separate tab. **Print** opens the browser print dialog using an A4 landscape layout. The report contains all matching entries, even those beyond the current list page.
 - Each record represents one checklist row. The UI visually groups consecutive rows with the same date, owner, department and task name. Reuse the same task name to add multiple activities under that task.
 - Fields: Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are In Development, Completed and For Review.
-- Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Select All dates to see the full history.
+- Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Clear the date field to see the full history. The list sorts automatically by date (and department for ADMIN).
 - Department is captured from the authenticated user when a row is created. Reassigning an employee does not rewrite historical checklist records.
 - User deletion is blocked while a checklist entry references that account, to avoid losing checklist history. Deactivate the account instead.
 
@@ -43,6 +44,7 @@ All routes require cookie authentication and an ADMIN or USER role.
 | Method | Route | Description |
 |---|---|---|
 | GET | /api/daily-checklist | List scoped rows; optional `date`, `department` (ADMIN only), `sort`, `page`, `limit` |
+| GET | /api/daily-checklist/:id/report | Full printable report for the selected record’s employee, date and department; USER is scoped to their own records |
 | POST | /api/daily-checklist | Add an entry for the authenticated user |
 | PUT | /api/daily-checklist/:id | Replace an owned entry's editable fields |
 | DELETE | /api/daily-checklist/:id | Delete an owned entry |

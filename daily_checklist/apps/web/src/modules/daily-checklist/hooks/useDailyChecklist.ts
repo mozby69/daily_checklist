@@ -11,6 +11,16 @@ export function useDailyChecklists(userId: number, isAdmin: boolean, filters: Da
         queryKey: [...checklistKey, userId, isAdmin, filters],
         queryFn: () => service.getChecklists(filters),
         enabled: userId > 0,
+        refetchOnWindowFocus: true,
+    });
+}
+
+export function useChecklistReport(userId: number, isAdmin: boolean, id: number) {
+    return useQuery({
+        queryKey: [...checklistKey, "report", userId, isAdmin, id],
+        queryFn: () => service.getChecklistReport(id),
+        enabled: userId > 0 && Number.isInteger(id) && id > 0 && id <= 2147483647,
+        refetchOnWindowFocus: true,
     });
 }
 

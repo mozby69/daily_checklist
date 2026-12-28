@@ -1,10 +1,15 @@
 import api from "@/lib/api/api-client";
-import type { ApiResponse, DailyChecklist, DailyChecklistInput, DailyChecklistQuery } from "@repo/shared";
+import type { ApiResponse, DailyChecklist, DailyChecklistInput, DailyChecklistQuery, DailyChecklistReport } from "@repo/shared";
 
 const endpoint = "/daily-checklist";
 
 export async function getChecklists(params: DailyChecklistQuery) {
     const response = await api.get<ApiResponse<DailyChecklist[]>>(endpoint, { params });
+    return response.data;
+}
+
+export async function getChecklistReport(id: number) {
+    const response = await api.get<ApiResponse<DailyChecklistReport>>(`${endpoint}/${id}/report`);
     return response.data;
 }
 

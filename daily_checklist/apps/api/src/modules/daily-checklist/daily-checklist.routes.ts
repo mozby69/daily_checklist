@@ -3,6 +3,7 @@ import { authenticate } from "@/middleware/authenticate.middleware";
 import { authorize } from "@/middleware/authorize.middleware";
 import {
     listChecklistController,
+    getChecklistReportController,
     createChecklistController,
     updateChecklistController,
     deleteChecklistController,
@@ -16,6 +17,7 @@ router.use((_req, res, next) => {
     next();
 });
 router.get("/", listChecklistController);
+router.get("/:id/report", getChecklistReportController);
 router.post("/", createChecklistController);
 router.put("/:id", updateChecklistController);
 router.delete("/:id", deleteChecklistController);

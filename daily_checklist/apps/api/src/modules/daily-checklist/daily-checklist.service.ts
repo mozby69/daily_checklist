@@ -19,6 +19,15 @@ export function getChecklists(actor: AuthUser, query: DailyChecklistQuery) {
     return repository.findChecklists(filters, admin ? undefined : actor.id);
 }
 
+export async function getChecklistReport(actor: AuthUser, id: number) {
+    const admin = isAdmin(actor);
+    const report = await repository.findChecklistReport(id, admin ? undefined : actor.id);
+    if (!report) {
+        throw new AppError("Checklist entry not found", 404, ErrorCodes.NOT_FOUND);
+    }
+    return report;
+}
+
 export function createChecklist(actor: AuthUser, input: DailyChecklistInput) {
     isAdmin(actor);
     if (!actor.department) {
