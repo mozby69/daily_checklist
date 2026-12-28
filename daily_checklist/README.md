@@ -1,0 +1,75 @@
+# Daily Maintenance Checklist
+
+This feature extends the existing pnpm/Turborepo monorepo. The UI is available at `/daily-checklist` for ADMIN and USER accounts; the existing USER dashboard redirects there.
+
+## Setup
+
+1. Install the existing workspace dependencies with `pnpm install --frozen-lockfile`.
+2. Copy `apps/api/.env.example` to `apps/api/.env` and configure your own PostgreSQL URL, JWT secret and frontend origins. The template's web dev server uses port 3300, so set `FRONTEND_URL=http://localhost:3300` and `FRONTEND_LAN_URL=http://localhost:3300` for a local test. Keep the production secret and origins appropriate to your deployment.
+3. Copy `apps/web/.env.example` to `apps/web/.env` and set `NEXT_PUBLIC_BACKEND_LAN_URL=http://localhost:5000` (and `NEXT_PUBLIC_BACKEND_APP_URL=http://localhost:5000` if used).
+4. Apply the included migration and generate the client (backup an existing database first):
+
+   ```sh
+   pnpm --filter api exec prisma migrate deploy
+   pnpm --filter api generate
+   pnpm --filter @repo/shared build
+   ```
+
+5. For a new database, seed the roles/permissions and create the initial administrator using the existing commands. Configure `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_PASSWORD` and optionally `INITIAL_ADMIN_EMAIL` in the API environment first:
+
+   ```sh
+   pnpm --filter api exec prisma db seed
+   pnpm --filter api setup:admin
+   ```
+
+6. Start the workspace with `pnpm dev` or run the API and web separately.
+
+Existing users are not assigned a made-up department during migration. In **Management → Users**, edit existing user accounts and set their department. A new user requires a department. The bootstrap administrator can open Management before assignment; assign their own department if they also need to add checklist entries.
+
+## Checklist behavior
+
+- USER: list, create, edit, and delete only their own checklist rows; date filtering is available.
+- ADMIN: view every user's rows, filter by department and date, and sort by department/date. An admin can also manage their own entries, but other users' entries are view-only.
+- Each record represents one checklist row. The UI visually groups consecutive rows with the same date, owner, department and task name. Reuse the same task name to add multiple activities under that task.
+- Fields: Date, Task Name / Description, Yes, No, Remarks / Concerns, Status and Notes. An answer can be Yes, No or Not answered; statuses are In Development, Completed and For Review.
+- Date is a PostgreSQL DATE rather than a timestamp. The initial date filter uses Asia/Manila. Select All dates to see the full history.
+- Department is captured from the authenticated user when a row is created. Reassigning an employee does not rewrite historical checklist records.
+- User deletion is blocked while a checklist entry references that account, to avoid losing checklist history. Deactivate the account instead.
+
+## API
+
+All routes require cookie authentication and an ADMIN or USER role.
+
+| Method | Route | Description |
+|---|---|---|
+| GET | /api/daily-checklist | List scoped rows; optional `date`, `department` (ADMIN only), `sort`, `page`, `limit` |
+| POST | /api/daily-checklist | Add an entry for the authenticated user |
+| PUT | /api/daily-checklist/:id | Replace an owned entry's editable fields |
+| DELETE | /api/daily-checklist/:id | Delete an owned entry |
+
+Create and update bodies use the shared Zod schema:
+
+```json
+{
+  "date": "2026-12-22",
+  "taskName": "PROJECT SSP — System Architecture",
+  "answer": true,
+  "remarks": "Design the SSP program architecture.",
+  "status": "IN_DEVELOPMENT",
+  "notes": ""
+}
+```
+
+Neither `userId` nor `department` is accepted in this body. Unauthorized record IDs return 404 to avoid revealing another user's records. Legacy administrative endpoints under `/api/auth` now also require ADMIN and ADMIN_MANAGE; the current access-control routes continue to work.
+
+## Verification
+
+```sh
+pnpm --filter @repo/shared build
+pnpm --filter api test:run
+pnpm --filter api build
+pnpm --filter web typecheck
+pnpm --filter web build
+```
+
+For a manual access check, create two USER accounts in the same department and another in a different department. Add a record as each user. Confirm each USER only sees their own entries and the ADMIN sees all three, can filter by department/date, and cannot edit or delete another user's record. A user with no assigned department cannot create an entry.

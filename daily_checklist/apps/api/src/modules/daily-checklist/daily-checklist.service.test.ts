@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { DailyChecklist, DailyChecklistInput } from "@repo/shared";
+import { dailyChecklistInputSchema, dailyChecklistQuerySchema } from "@repo/shared";
+import type { AuthUser } from "@/modules/auth/auth.types";
+import * as repository from "./daily-checklist.repository";
+import * as service from "./daily-checklist.service";
+
+vi.mock("./daily-checklist.repository", () => ({
+    findChecklists: vi.fn(),
+    createChecklist: vi.fn(),
+    updateOwnedChecklist: vi.fn(),
+    deleteOwnedChecklist: vi.fn(),
+}));
+
+const user: AuthUser = {
+    id: 10, name: "User One", username: "user.one", department: "MIS", roles: ["USER"], permissions: [],
+};
+const admin: AuthUser = { ...user, id: 20, roles: ["ADMIN"], department: "AUDIT" };
+const input: DailyChecklistInput = {
+    date: "2026-12-22", taskName: "Project SSP", answer: null,
+    remarks: "Design architecture", status: "IN_DEVELOPMENT", notes: "",
+};
+const entry: DailyChecklist = {
+    ...input, id: 1, userId: user.id, ownerName: user.name, department: "MIS",
+    createdAt: "2026-12-22T00:00:00.000Z", updatedAt: "2026-12-22T00:00:00.000Z",
+};
+
+beforeEach(() => vi.resetAllMocks());
+
+describe("checklist access policy", () => {
+    it("always scopes a USER's list to their own ID, even when a department is supplied", async () => {
+        await service.getChecklists(user, { department: "AUDIT", date: input.date });
+        expect(repository.findChecklists).toHaveBeenCalledWith({ date: input.date, department: undefined }, 10);
+    });
+
+    it("lets ADMIN filter all users by department and date", async () => {
+        const filters = { department: "MIS", date: input.date, sort: "department_asc" } as const;
+        await service.getChecklists(admin, filters);
+        expect(repository.findChecklists).toHaveBeenCalledWith(filters, undefined);
+    });
+
+    it("rejects actors without ADMIN or USER role", () => {
+        expect(() => service.getChecklists({ ...user, roles: [] }, {})).toThrow("Forbidden");
+        expect(repository.findChecklists).not.toHaveBeenCalled();
+    });
+
+    it("derives owner and department from the authenticated account", async () => {
+        vi.mocked(repository.createChecklist).mockResolvedValue(entry);
+        await expect(service.createChecklist(user, input)).resolves.toEqual(entry);
+        expect(repository.createChecklist).toHaveBeenCalledWith(10, "MIS", input);
+    });
+
+    it("rejects creation until a department is assigned", () => {
+        expect(() => service.createChecklist({ ...user, department: null }, input)).toThrow("Assign a department");
+        expect(repository.createChecklist).not.toHaveBeenCalled();
+    });
+
+    it("passes the actor ID to the atomic update, not the supplied entry's owner", async () => {
+        vi.mocked(repository.updateOwnedChecklist).mockResolvedValue(entry);
+        await service.updateChecklist(user, 1, input);
+        expect(repository.updateOwnedChecklist).toHaveBeenCalledWith(1, 10, input);
+    });
+
+    it("does not let a USER update another user's entry", async () => {
+        vi.mocked(repository.updateOwnedChecklist).mockResolvedValue(null);
+        await expect(service.updateChecklist(user, 99, input)).rejects.toMatchObject({ statusCode: 404 });
+        expect(repository.updateOwnedChecklist).toHaveBeenCalledWith(99, 10, input);
+    });
+
+    it("does not let a USER delete another user's entry", async () => {
+        vi.mocked(repository.deleteOwnedChecklist).mockResolvedValue(false);
+        await expect(service.deleteChecklist(user, 99)).rejects.toMatchObject({ statusCode: 404 });
+        expect(repository.deleteOwnedChecklist).toHaveBeenCalledWith(99, 10);
+    });
+
+    it("keeps ADMIN read-only for records owned by another account", async () => {
+        vi.mocked(repository.updateOwnedChecklist).mockResolvedValue(null);
+        vi.mocked(repository.deleteOwnedChecklist).mockResolvedValue(false);
+        await expect(service.updateChecklist(admin, 1, input)).rejects.toMatchObject({ statusCode: 404 });
+        await expect(service.deleteChecklist(admin, 1)).rejects.toMatchObject({ statusCode: 404 });
+        expect(repository.updateOwnedChecklist).toHaveBeenCalledWith(1, 20, input);
+        expect(repository.deleteOwnedChecklist).toHaveBeenCalledWith(1, 20);
+    });
+
+    it("allows deletion of an owned row", async () => {
+        vi.mocked(repository.deleteOwnedChecklist).mockResolvedValue(true);
+        await expect(service.deleteChecklist(user, 1)).resolves.toBeUndefined();
+    });
+});
+
+describe("checklist contracts", () => {
+    it.each([true, false, null])("accepts answer %s", (answer) => {
+        expect(dailyChecklistInputSchema.parse({ ...input, answer }).answer).toBe(answer);
+    });
+
+    it("rejects spoofed ownership or department in request bodies", () => {
+        expect(dailyChecklistInputSchema.safeParse({ ...input, userId: 20 }).success).toBe(false);
+        expect(dailyChecklistInputSchema.safeParse({ ...input, department: "AUDIT" }).success).toBe(false);
+    });
+
+    it.each(["2026-02-30", "2026-12-32", "12/22/2026"])("rejects invalid dates %s", (date) => {
+        expect(dailyChecklistInputSchema.safeParse({ ...input, date }).success).toBe(false);
+    });
+
+    it("rejects invalid status or task names", () => {
+        expect(dailyChecklistInputSchema.safeParse({ ...input, status: "UNKNOWN" }).success).toBe(false);
+        expect(dailyChecklistInputSchema.safeParse({ ...input, taskName: "  " }).success).toBe(false);
+    });
+
+    it("validates department, date, sort and bounded pagination", () => {
+        expect(dailyChecklistQuerySchema.parse({ date: input.date, department: "MIS", page: "2", limit: "25" })).toMatchObject({ page: 2, limit: 25 });
+        expect(dailyChecklistQuerySchema.safeParse({ limit: 1000 }).success).toBe(false);
+        expect(dailyChecklistQuerySchema.safeParse({ department: "OTHER" }).success).toBe(false);
+        expect(dailyChecklistQuerySchema.safeParse({ userId: 20 }).success).toBe(false);
+    });
+});
