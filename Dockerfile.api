@@ -71,7 +71,7 @@ RUN test -x /prod/api/node_modules/.bin/prisma \
 FROM node:26-bookworm-slim AS runner
 
 ENV NODE_ENV=production
-ENV PORT=5003
+ENV PORT=5004
 ENV PATH="/app/node_modules/.bin:${PATH}"
 
 WORKDIR /app
@@ -129,6 +129,6 @@ RUN test -x /app/node_modules/.bin/prisma \
     && test -f /app/src/lib/database/prisma.ts \
     && test -f /app/dist/server.mjs
 
-EXPOSE 5003
+EXPOSE 5004
 
 CMD ["node", "dist/server.mjs"]

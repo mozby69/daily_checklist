@@ -35,9 +35,9 @@ COPY apps/web apps/web
 COPY packages/shared packages/shared
 
 # Public environment variables
-ARG NEXT_PUBLIC_BACKEND_LAN_URL=http://localhost:5003
-ARG NEXT_PUBLIC_API_URL=http://localhost:5003/api
-ARG NEXT_PUBLIC_SOCKET_URL=http://localhost:5003
+ARG NEXT_PUBLIC_BACKEND_LAN_URL=http://localhost:5004
+ARG NEXT_PUBLIC_API_URL=http://localhost:5004/api
+ARG NEXT_PUBLIC_SOCKET_URL=http://localhost:5004
 
 ENV NEXT_PUBLIC_BACKEND_LAN_URL=$NEXT_PUBLIC_BACKEND_LAN_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -59,7 +59,7 @@ FROM node:26-bookworm-slim AS runner
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3003
+ENV PORT=3004
 ENV HOSTNAME=0.0.0.0
 
 WORKDIR /app
@@ -75,6 +75,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
 
 USER nextjs
 
-EXPOSE 3003
+EXPOSE 3004
 
 CMD ["node", "apps/web/server.js"]
